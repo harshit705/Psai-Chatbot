@@ -1,8 +1,14 @@
 const express = require('express');
 const Chat = require('../models/Chat');
 const { authenticate } = require('../middleware/authMiddleware');
+const validateModel = require('../middleware/validateModel');
+const validateMessages = require('../middleware/validateMessages');
+const aiGateway = require('../services/aiGateway');
+const rateLimiter = require('../middleware/rateLimiter');
+
 
 const router = express.Router();
+
 
 // Get all sessions for user
 router.get('/sessions', authenticate, async (req, res) => {
@@ -157,55 +163,82 @@ router.delete('/messages/:sessionName', authenticate, async (req, res) => {
 });
 
 // POST /api/chat/generate (Secure AI generation proxy)
-router.post('/generate', authenticate, async (req, res) => {
+router.post('/generate', authenticate, rateLimiter, validateModel, validateMessages, async (req, res) => {
+  const { messages, model, temperature, maxTokens } = req.body;
+  console.log("Selected Model:", model);
+  const requestId = req.headers['x-request-id'] || `req-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+
+  // Set X-Request-ID header on response
+  res.setHeader('X-Request-ID', requestId);
+
+  const reqInfo = {
+    requestId,
+    ip: req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress,
+    userAgent: req.headers['user-agent']
+  };
+
   try {
-    const { messages } = req.body;
-    if (!messages || !Array.isArray(messages)) {
-      return res.status(400).json({ error: 'Messages array is required' });
-    }
-
-    const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
-    const OPENROUTER_API_URL = process.env.OPENROUTER_API_URL || 'https://openrouter.ai/api/v1/chat/completions';
-    const OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || 'openai/gpt-3.5-turbo';
-
-    if (!OPENROUTER_API_KEY) {
-      return res.status(500).json({ error: 'OpenRouter API key is not configured on the server.' });
-    }
-
-    const payload = {
-      model: OPENROUTER_MODEL,
-      messages: messages,
-    };
-
-    const response = await fetch(OPENROUTER_API_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
-        'HTTP-Referer': 'https://psai-chatbot.vercel.app',
-        'X-Title': 'PSAI Chatbot',
-      },
-      body: JSON.stringify(payload),
-    });
-
-    const responseText = await response.text();
-    let data;
-    try {
-      data = JSON.parse(responseText);
-    } catch (e) {
-      return res.status(502).json({ error: 'Invalid response from AI provider gateway.' });
-    }
-
-    if (!response.ok) {
-      const errMsg = data.error?.message || data.message || `API gateway error: ${response.status}`;
-      return res.status(response.status).json({ error: errMsg });
-    }
-
-    res.json(data);
+    const response = await aiGateway.generateResponse(messages, model, { temperature, maxTokens }, reqInfo);
+    res.json(response);
   } catch (error) {
-    console.error('AI Proxy Error:', error);
-    res.status(500).json({ error: 'Failed to communicate with AI gateway.' });
+    if (error.normalizedError) {
+      return res.status(error.status || 500).json(error.normalizedError);
+    }
+    res.status(500).json({
+      error: {
+        code: 'INTERNAL_ERROR',
+        message: error.message || 'An unexpected error occurred.'
+      }
+    });
   }
 });
 
+// POST /api/chat/generate/stream (Real-time SSE token stream proxy)
+router.post('/generate/stream', authenticate, rateLimiter, validateModel, validateMessages, async (req, res) => {
+  const { messages, model, temperature, maxTokens } = req.body;
+  console.log("Selected Model:", model);
+  const requestId = req.headers['x-request-id'] || `req-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+
+  // Set headers for Server-Sent Events (SSE)
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Request-ID', requestId);
+  res.flushHeaders();
+
+  const reqInfo = {
+    requestId,
+    ip: req.ip || req.headers['x-forwarded-for'] || req.socket.remoteAddress,
+    userAgent: req.headers['user-agent']
+  };
+
+  try {
+    await aiGateway.generateResponse(
+      messages,
+      model,
+      {
+        temperature,
+        maxTokens,
+        onChunk: (chunk) => {
+          res.write(`data: ${JSON.stringify({ content: chunk })}\n\n`);
+        }
+      },
+      reqInfo
+    );
+    res.write('data: [DONE]\n\n');
+    res.end();
+  } catch (error) {
+    const errResponse = error.normalizedError || {
+      error: {
+        code: 'INTERNAL_ERROR',
+        message: error.message || 'Streaming failed.'
+      }
+    };
+    res.write(`data: ${JSON.stringify(errResponse)}\n\n`);
+    res.end();
+  }
+});
+
+
 module.exports = router;
+

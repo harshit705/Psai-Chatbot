@@ -18,82 +18,75 @@ import ProfileEdit from './components/ProfileEdit';
 
 const BOT_AVATAR = "https://api.dicebear.com/7.x/bottts/svg?seed=Ollama";
 
-const AVAILABLE_MODELS = [
-  { id: 'PSAI 3.5 Turbo', name: 'PSAI 3.5 Turbo', desc: 'Fastest model for general coding & chat', latency: '35ms', cost: 'Free', context: '128k', reasoning: 'High' },
-  { id: 'Claude 3.5 Sonnet', name: 'Claude 3.5 Sonnet', desc: 'Superior code writing & complex refactoring', latency: '65ms', cost: 'Pro', context: '200k', reasoning: 'Max' },
-  { id: 'GPT-4o Enterprise', name: 'GPT-4o Enterprise', desc: 'Multimodal intelligence & deep reasoning', latency: '50ms', cost: 'Pro', context: '128k', reasoning: 'Max' },
-  { id: 'DeepSeek R1', name: 'DeepSeek R1 Reasoning', desc: 'Advanced math, logic and algorithm synthesis', latency: '90ms', cost: 'Free', context: '64k', reasoning: 'Ultra' },
-  { id: 'Auto-Route', name: 'Auto (Smart Route)', desc: 'Automatically selects best model per query', latency: '40ms', cost: 'Dynamic', context: 'Auto', reasoning: 'Adaptive' }
-];
-
 const QUICK_PILLS = [
-  { label: 'React', icon: '⚡', prompt: 'Create a modern React component with TypeScript and TailwindCSS.' },
-  { label: 'Python', icon: '🐍', prompt: 'Write a Python script for data processing and data visualization.' },
-  { label: 'AI', icon: '🤖', prompt: 'Explain how transformers and large language models work under the hood.' },
-  { label: 'SQL', icon: '⚙', prompt: 'Write an optimized SQL query with indexing and JOINs.' },
-  { label: 'Resume', icon: '📄', prompt: 'Review my resume and provide ATS optimization feedback.' },
+  { label: 'Extract Requirements', icon: '📋', prompt: 'Please extract all the key technical and financial requirements from this tender document.' },
+  { label: 'Generate Checklist', icon: '✓', prompt: 'Generate a comprehensive compliance checklist for this procurement notice.' },
+  { label: 'Financial Analysis', icon: '📊', prompt: 'Perform a financial feasibility and cost analysis for this bid.' },
+  { label: 'Risk Analysis', icon: '⚠️', prompt: 'Identify and analyze potential risks and mitigation strategies for this project.' },
+  { label: 'Compare Documents', icon: '🔄', prompt: 'Compare these two procurement documents and highlight the differences.' },
+  { label: 'Create Proposal', icon: '✍️', prompt: 'Draft a professional executive summary for our procurement proposal.' },
 ];
 
 const FEATURE_CARDS = [
   {
     id: 1,
-    title: '🚀 Build Dashboard',
-    subtitle: 'React + TailwindCSS',
-    stats: '★★★★★ 2.3k uses',
-    description: 'Create modern React applications with dark glassmorphism and stats charts.',
-    icon: Code,
+    title: '📋 Extract Requirements',
+    subtitle: 'Tenders & NITs',
+    stats: '★★★★★ 4.8k uses',
+    description: 'Deconstruct complex tender documents and retrieve key experience and eligibility parameters instantly.',
+    icon: FileText,
     badge: 'Most Popular',
     badgeClass: 'badge-popular',
-    iconBg: 'rgba(139, 92, 246, 0.15)',
-    iconColor: '#A855F7',
-    prompt: 'Build a full-featured responsive React Dashboard application with dark mode theme using TailwindCSS.'
+    iconBg: 'rgba(245, 158, 11, 0.15)',
+    iconColor: '#F59E0B',
+    prompt: 'Extract all key eligibility and experience requirements from this tender.'
   },
   {
     id: 2,
-    title: '⚡ Explain API',
-    subtitle: 'REST + GraphQL',
-    stats: '★★★★☆ 1.8k uses',
-    description: 'Deconstruct complex APIs with code examples, headers, and payload schemas.',
-    icon: BarChart3,
+    title: '✓ Generate Checklist',
+    subtitle: 'Compliance & Risk',
+    stats: '★★★★☆ 3.2k uses',
+    description: 'Generate a detailed step-by-step compliance checklist to make sure your bid meets all qualifications.',
+    icon: ShieldCheck,
     badge: 'Recommended',
     badgeClass: 'badge-recommended',
-    iconBg: 'rgba(59, 130, 246, 0.15)',
-    iconColor: '#3B82F6',
-    prompt: 'Explain how REST API authentication works with JWT tokens and security best practices.'
+    iconBg: 'rgba(34, 197, 94, 0.15)',
+    iconColor: '#22C55E',
+    prompt: 'Create a compliance checklist for this procurement document.'
   },
   {
     id: 3,
-    title: '✨ Create Portfolio',
-    subtitle: 'HTML5 + CSS Glass',
-    stats: '★★★★★ 3.1k uses',
-    description: 'Design interactive developer portfolio with dark mode and smooth micro-animations.',
-    icon: Compass,
+    title: '📊 Financial Evaluator',
+    subtitle: 'Turnover & Solvency',
+    stats: '★★★★★ 2.9k uses',
+    description: 'Analyze average annual turnover, financial solvency, and EMD requirements for bids.',
+    icon: BarChart3,
     badge: 'New & Hot',
     badgeClass: 'badge-new',
-    iconBg: 'rgba(236, 72, 153, 0.15)',
-    iconColor: '#EC4899',
-    prompt: 'Write an HTML and CSS template for an interactive developer portfolio website.'
+    iconBg: 'rgba(245, 158, 11, 0.15)',
+    iconColor: '#F59E0B',
+    prompt: 'Analyze the financial criteria and solvency requirements in this document.'
   },
   {
     id: 4,
-    title: '🛠️ Debug Error',
-    subtitle: 'Node.js + Python',
-    stats: '★★★★★ 4.2k uses',
-    description: 'Paste any stack trace or code exception to get immediate instant code fixes.',
-    icon: Server,
+    title: '✍️ Bid Proposal Writer',
+    subtitle: 'Executive Summaries',
+    stats: '★★★★★ 5.1k uses',
+    description: 'Draft high-quality executive summaries, technical proposals, and cover letters for bids.',
+    icon: Edit,
     badge: 'Essential',
     badgeClass: 'badge-essential',
     iconBg: 'rgba(245, 158, 11, 0.15)',
     iconColor: '#F59E0B',
-    prompt: 'Help me debug this common Node.js CORS and MongoDB connection timeout error.'
+    prompt: 'Write a professional bid proposal executive summary.'
   }
 ];
 
 const CONVERSATION_SUGGESTIONS = [
-  { label: 'Continue previous React dashboard', prompt: 'Let us continue building the React dashboard component.' },
-  { label: 'Finish TenderSathi backend API', prompt: 'Help me finish the Node.js Express backend API endpoints for TenderSathi.' },
-  { label: 'Summarize chat conversation', prompt: 'Provide a concise bullet-point summary of our conversation.' },
-  { label: 'Create architecture diagram', prompt: 'Generate a Mermaid flowchart diagram for a microservices architecture.' }
+  { label: 'Extract Requirements', prompt: 'Please extract all the key technical and financial requirements from this tender document.' },
+  { label: 'Generate Checklist', prompt: 'Generate a compliance checklist for this procurement notice.' },
+  { label: 'Financial Analysis', prompt: 'Perform a financial feasibility and cost analysis for this bid.' },
+  { label: 'Risk Analysis', prompt: 'Identify and analyze potential risks for this project.' }
 ];
 
 const PREVIEWABLE_LANGS = new Set(['html', 'css', 'javascript', 'js', 'jsx', 'react', 'tsx', 'ts']);
@@ -293,7 +286,7 @@ function AuthScreen({ authMode, setAuthMode, onLogin }) {
       <div className="auth-box">
         <div className="auth-brand">
           <div className="auth-zap-badge">
-            <Zap size={24} color="#A855F7" />
+            <Zap size={24} color="#F59E0B" />
           </div>
           <h1>PSAI Workspace</h1>
         </div>
@@ -376,9 +369,12 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
   const [showProfileEdit, setShowProfileEdit] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
-  const [selectedModel, setSelectedModel] = useState('PSAI 3.5 Turbo');
+  const [selectedModel, setSelectedModel] = useState('gemini-3.1-flash-lite');
+  const [availableModels, setAvailableModels] = useState([]);
+  const [modelsLoading, setModelsLoading] = useState(true);
   const [showModelDropdown, setShowModelDropdown] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
 
   // Mode Toggles (Web Search, Reasoning, Artifacts, Vision)
   const [webSearchEnabled, setWebSearchEnabled] = useState(false);
@@ -443,8 +439,34 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
   const docInputRef = useRef(null);
   const imgInputRef = useRef(null);
 
-  useEffect(() => { loadSessions(); loadMessages('default'); }, []);
+  useEffect(() => { 
+    loadSessions(); 
+    loadMessages('default'); 
+    loadAvailableModels();
+  }, []);
+
+  const loadAvailableModels = async () => {
+    try {
+      setModelsLoading(true);
+      const models = await chatAPI.getModels();
+      setAvailableModels(models);
+      
+      // If our current selectedModel is not in the fetched models list or disabled,
+      // fallback to the default enabled model or the first enabled one.
+      const isSelectedModelAvailable = models.some(m => m.id === selectedModel && m.enabled);
+      if (!isSelectedModelAvailable && models.length > 0) {
+        const defaultEnabled = models.find(m => m.enabled || m.id === 'gemini-3.1-flash-lite') || models[0];
+        setSelectedModel(defaultEnabled.id);
+      }
+    } catch (err) {
+      console.error('Failed to load models:', err);
+    } finally {
+      setModelsLoading(false);
+    }
+  };
+
   useEffect(() => { if (activeSession) loadMessages(activeSession); }, [activeSession]);
+
   useEffect(() => {
     if (messages.length > 0 && activeSession) {
       chatAPI.saveMessages(activeSession, messages).catch((err) => console.error('Failed to save messages:', err));
@@ -549,8 +571,12 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
     setLoading(true);
 
     try {
-      const messagesPayload = [{ role: 'user', content: userMessage }];
-      const data = await chatAPI.generateResponse(messagesPayload);
+      const messagesPayload = newMessages.map(msg => ({
+        role: msg.type === 'bot' ? 'assistant' : 'user',
+        content: msg.text
+      }));
+      const data = await chatAPI.generateResponse(messagesPayload, selectedModel);
+
 
       let botMessage = 'Sorry, I could not process your request. Please try again.';
       if (data.choices && Array.isArray(data.choices) && data.choices.length > 0) {
@@ -926,7 +952,7 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
       {/* Toast Notification */}
       {toastMessage && (
         <div className="toast-notification">
-          <Sparkles size={14} color="#A855F7" />
+          <Sparkles size={14} color="#F59E0B" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -940,17 +966,95 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
       <aside className={`chat-sidebar ${mobileSidebarOpen ? 'mobile-open' : ''}`}>
         <div className="sidebar-logo">
           <div className="logo-icon-wrapper">
-            <Zap size={18} color="#A855F7" className="logo-zap" />
+            <Sparkles size={18} color="#F59E0B" className="logo-zap" />
           </div>
           <span className="sidebar-logo-text">PSAI</span>
           <span className="sidebar-logo-badge">PRO</span>
           <button className="mobile-close-sidebar-btn" onClick={() => setMobileSidebarOpen(false)}><X size={18} /></button>
         </div>
 
-        <button className="sidebar-new-chat" onClick={createNewSession}>
-          <Plus size={16} />
-          <span>New Chat</span>
-        </button>
+        {/* Enterprise Navigation Links */}
+        <div className="sidebar-ent-nav" style={{ padding: '0 12px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+          <button 
+            className={`sidebar-nav-item ${messages.length === 0 ? 'active' : ''}`}
+            onClick={() => { setMessages([]); setActiveFile(null); setWorkspaceOpen(false); setMobileSidebarOpen(false); }}
+            style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '10px 12px', borderRadius: '8px', border: 'none', background: 'none', color: messages.length === 0 ? 'var(--primary-accent)' : 'var(--text-secondary)', cursor: 'pointer', textAlign: 'left', fontWeight: '500', fontSize: '13px' }}
+          >
+            <Layout size={16} />
+            <span>Dashboard</span>
+          </button>
+          
+          <button 
+            className="sidebar-nav-item"
+            onClick={createNewSession}
+            style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '10px 12px', borderRadius: '8px', border: 'none', background: 'none', color: 'var(--text-secondary)', cursor: 'pointer', textAlign: 'left', fontWeight: '500', fontSize: '13px' }}
+          >
+            <Plus size={16} />
+            <span>New Chat</span>
+          </button>
+
+          <button 
+            className="sidebar-nav-item"
+            onClick={() => { setShowProductivityDrawer(true); setMobileSidebarOpen(false); }}
+            style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '10px 12px', borderRadius: '8px', border: 'none', background: 'none', color: 'var(--text-secondary)', cursor: 'pointer', textAlign: 'left', fontWeight: '500', fontSize: '13px' }}
+          >
+            <Bookmark size={16} />
+            <span>Saved Prompts</span>
+          </button>
+
+          <button 
+            className="sidebar-nav-item"
+            onClick={() => { if (fileInputRef.current) fileInputRef.current.click(); setMobileSidebarOpen(false); }}
+            style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '10px 12px', borderRadius: '8px', border: 'none', background: 'none', color: 'var(--text-secondary)', cursor: 'pointer', textAlign: 'left', fontWeight: '500', fontSize: '13px' }}
+          >
+            <Folder size={16} />
+            <span>Documents</span>
+          </button>
+
+          <button 
+            className="sidebar-nav-item"
+            onClick={() => { setShowMemoryModal(true); setMobileSidebarOpen(false); }}
+            style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '10px 12px', borderRadius: '8px', border: 'none', background: 'none', color: 'var(--text-secondary)', cursor: 'pointer', textAlign: 'left', fontWeight: '500', fontSize: '13px' }}
+          >
+            <Database size={16} />
+            <span>Knowledge Base</span>
+          </button>
+
+          <button 
+            className="sidebar-nav-item"
+            onClick={() => { triggerToast('Analytics dashboard initialized.'); setMobileSidebarOpen(false); }}
+            style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '10px 12px', borderRadius: '8px', border: 'none', background: 'none', color: 'var(--text-secondary)', cursor: 'pointer', textAlign: 'left', fontWeight: '500', fontSize: '13px' }}
+          >
+            <BarChart3 size={16} />
+            <span>Analytics</span>
+          </button>
+
+          <button 
+            className="sidebar-nav-item"
+            onClick={() => { setShowSettingsModal(true); setMobileSidebarOpen(false); }}
+            style={{ display: 'flex', alignItems: 'center', gap: '10px', width: '100%', padding: '10px 12px', borderRadius: '8px', border: 'none', background: 'none', color: 'var(--text-secondary)', cursor: 'pointer', textAlign: 'left', fontWeight: '500', fontSize: '13px' }}
+          >
+            <Settings size={16} />
+            <span>Settings</span>
+          </button>
+        </div>
+
+        {/* AI Usage Widget */}
+        <div style={{ padding: '0 12px', marginTop: '10px' }}>
+          <div className="sidebar-memory-box" style={{ background: 'var(--card-dark)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '12px', cursor: 'pointer' }} onClick={() => { triggerToast('AI Usage limit resets in 14 days.'); }}>
+            <div className="memory-box-header" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '6px' }}>
+              <Zap size={12} color="#F59E0B" />
+              <span>AI Usage This Month</span>
+            </div>
+            <div style={{ fontSize: '16px', fontWeight: '800', color: '#fff', marginBottom: '6px' }}>
+              238 <span style={{ color: 'var(--muted)', fontSize: '13px', fontWeight: '400' }}>/ ∞</span>
+            </div>
+            <div style={{ height: '4px', background: 'rgba(255,255,255,0.06)', borderRadius: '2px', overflow: 'hidden', marginBottom: '4px' }}>
+              <div style={{ width: '60%', height: '100%', background: '#F59E0B' }} />
+            </div>
+            <div style={{ fontSize: '10px', color: 'var(--muted)' }}>Unlimited Plan</div>
+          </div>
+        </div>
 
         <button className={`sidebar-search-btn ${showSearch ? 'active' : ''}`} onClick={() => { setShowSearch(!showSearch); setMobileSidebarOpen(false); }}>
           <Search size={15} />
@@ -958,21 +1062,7 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
           <span className="cmd-kbd">⌘K</span>
         </button>
 
-        {/* AI Memory Box with Remembers Title */}
-        <div className="sidebar-memory-box" onClick={() => { setShowMemoryModal(true); setMobileSidebarOpen(false); }}>
-          <div className="memory-box-header">
-            <Brain size={14} color="#A855F7" />
-            <span>Remembers</span>
-            <span className="memory-manage-btn">Manage</span>
-          </div>
-          <div className="memory-chips-mini">
-            <span>• React & Node.js Developer</span>
-            <span>• TenderSathi Platform</span>
-            <span className="memory-time-stamp">Updated 2h ago</span>
-          </div>
-        </div>
-
-        <div className="sidebar-nav-container">
+        <div className="sidebar-nav-container" style={{ flex: 1, overflowY: 'auto' }}>
           {pinnedList.length > 0 && (
             <>
               <div className="sidebar-group-label"><Pin size={11} style={{ marginRight: 4 }} /> Pinned & Favorites</div>
@@ -984,7 +1074,7 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
                       <span>{getSessionDisplayName(session)}</span>
                     </button>
                     <div className="session-actions">
-                      <button className="sidebar-session-action" onClick={() => togglePinSession(session)} title="Unpin"><Pin size={12} color="#A855F7" /></button>
+                      <button className="sidebar-session-action" onClick={() => togglePinSession(session)} title="Unpin"><Pin size={12} color="#F59E0B" /></button>
                       <button className="sidebar-session-action" onClick={() => startRenaming(session)} title="Rename"><Edit size={12} /></button>
                     </div>
                   </div>
@@ -993,8 +1083,7 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
             </>
           )}
 
-          <div className="sidebar-group-label" style={{ marginTop: 12 }}>Conversations</div>
-          <div className="sidebar-subgroup-label">Today</div>
+          <div className="sidebar-group-label" style={{ marginTop: 12 }}>Chat History</div>
           <div className="sidebar-sessions">
             {todaySessions.map(session => (
               <div key={session} className={`sidebar-session-item ${session === activeSession ? 'active' : ''}`}>
@@ -1033,7 +1122,7 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
 
           {otherSessions.length > 0 && (
             <>
-              <div className="sidebar-subgroup-label">Previous Week</div>
+              <div className="sidebar-subgroup-label" style={{ marginTop: 10 }}>Previous Week</div>
               <div className="sidebar-sessions">
                 {otherSessions.map(session => (
                   <div key={session} className={`sidebar-session-item ${session === activeSession ? 'active' : ''}`}>
@@ -1054,17 +1143,6 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
         </div>
 
         <div className="sidebar-footer">
-          <div className="sidebar-quick-nav">
-            <button className="sidebar-nav-item" onClick={() => { setShowProductivityDrawer(true); setMobileSidebarOpen(false); }}>
-              <Bookmark size={15} />
-              <span>Prompt Library</span>
-            </button>
-            <button className="sidebar-nav-item" onClick={() => { setShowSettingsModal(true); setMobileSidebarOpen(false); }}>
-              <Settings size={15} />
-              <span>Settings</span>
-            </button>
-          </div>
-
           <div className="profile-menu-divider" />
           
           <div ref={profileMenuRef} style={{ position: 'relative' }}>
@@ -1133,29 +1211,52 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
               <div style={{ position: 'relative' }}>
                 <div className="model-selector-pill" onClick={() => setShowModelDropdown(!showModelDropdown)}>
                   <Cpu size={14} className="model-icon" />
-                  <span>{selectedModel} ▼</span>
+                  <span>{(availableModels.find(m => m.id === selectedModel)?.name) || selectedModel} ▼</span>
                 </div>
 
                 {showModelDropdown && (
-                  <div className="model-dropdown-menu">
-                    {AVAILABLE_MODELS.map(m => (
-                      <div 
-                        key={m.id} 
-                        className={`model-option-item ${m.id === selectedModel ? 'active' : ''}`}
-                        onClick={() => { setSelectedModel(m.id); setShowModelDropdown(false); triggerToast(`Model switched to ${m.name}`); }}
-                      >
-                        <div className="model-opt-header">
-                          <span className="model-opt-name">{m.name}</span>
-                          <span className="model-opt-badge">{m.reasoning}</span>
-                        </div>
-                        <p className="model-opt-desc">{m.desc}</p>
-                        <div className="model-opt-metrics">
-                          <span>⚡ {m.latency}</span>
-                          <span>💬 {m.context}</span>
-                          <span>💰 {m.cost}</span>
-                        </div>
+                  <div className="model-dropdown-menu" style={{ maxHeight: '400px', overflowY: 'auto' }}>
+                    {modelsLoading ? (
+                      <div className="model-option-item text-center" style={{ padding: '20px 10px', color: 'rgba(255, 255, 255, 0.4)' }}>
+                        <span className="animate-spin inline-block mr-2">🔄</span> Loading models...
                       </div>
-                    ))}
+                    ) : availableModels.length === 0 ? (
+                      <div className="model-option-item text-center" style={{ padding: '20px 10px', color: 'rgba(255, 255, 255, 0.4)' }}>
+                        No models available
+                      </div>
+                    ) : (
+                      availableModels.map(m => (
+                        <div 
+                          key={m.id}
+                          className={`model-option-item ${m.id === selectedModel ? 'active' : ''} ${!m.enabled ? 'disabled' : ''}`}
+                          onClick={() => { 
+                            if (!m.enabled) return;
+                            setSelectedModel(m.id); 
+                            setShowModelDropdown(false); 
+                            triggerToast(`Model switched to ${m.name}`); 
+                          }}
+                        >
+                          <div className="model-opt-header">
+                            <span className="model-opt-name">{m.name}</span>
+                            <span className="model-opt-badge" style={{
+                              background: m.badge === 'Free' ? 'rgba(16, 185, 129, 0.15)' :
+                                          m.badge === 'Pro' ? 'rgba(99, 102, 241, 0.15)' :
+                                          m.badge === 'Flagship' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(255, 255, 255, 0.1)',
+                              color: m.badge === 'Free' ? '#34d399' :
+                                     m.badge === 'Pro' ? '#818cf8' :
+                                     m.badge === 'Flagship' ? '#fbbf24' : '#fff'
+                            }}>{m.badge}</span>
+                          </div>
+                          <div className="model-opt-provider">{m.provider} · {m.category}</div>
+                          <p className="model-opt-desc">{m.description}</p>
+                          <div className="model-opt-metrics">
+                            <span>Context: {m.contextWindow >= 1000000 ? `${m.contextWindow/1000000}M` : `${m.contextWindow/1000}k`}</span>
+                            <span>{m.supportsStreaming ? '⚡ Stream' : 'No Stream'}</span>
+                            <span>{m.supportsImages ? '👁️ Multimodal' : 'Text-Only'}</span>
+                          </div>
+                        </div>
+                      ))
+                    )}
                   </div>
                 )}
               </div>
@@ -1182,7 +1283,7 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
                   </div>
                   <div className="drawer-body">
                     <div className="notif-item">
-                      <Sparkles size={14} color="#A855F7" />
+                      <Sparkles size={14} color="#F59E0B" />
                       <div>
                         <p className="notif-title">PSAI 3.5 Engine Updated</p>
                         <p className="notif-time">2 mins ago · Reduced latency by 40%</p>
@@ -1288,7 +1389,7 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
               <div key={i} className={`message ${msg.type}`}>
                 {msg.type === 'bot' && (
                   <div className="bot-avatar-box">
-                    <Sparkles size={16} color="#A855F7" />
+                    <Sparkles size={16} color="#F59E0B" />
                   </div>
                 )}
                 {msg.type === 'user' && (
@@ -1360,7 +1461,7 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
             {loading && (
               <div className="message bot">
                 <div className="bot-avatar-box">
-                  <Sparkles size={16} color="#A855F7" />
+                  <Sparkles size={16} color="#F59E0B" />
                 </div>
                 <div className="message-content">
                   <div className="message-text bot-thinking">
@@ -1457,7 +1558,7 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
               </div>
             </div>
             <div className="composer-footer-text">
-              {selectedModel} · Shift+Enter for newline · ⌘K for shortcuts
+              {(availableModels.find(m => m.id === selectedModel)?.name) || selectedModel} · Shift+Enter for newline · ⌘K for shortcuts
             </div>
           </div>
         </div>
@@ -1547,7 +1648,7 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
           <div className="modal-overlay">
             <div className="modal-box memory-modal">
               <div className="modal-header">
-                <h3><Brain size={18} color="#A855F7" style={{ marginRight: 8 }} /> PSAI AI Memory Transparency</h3>
+                <h3><Brain size={18} color="#F59E0B" style={{ marginRight: 8 }} /> PSAI AI Memory Transparency</h3>
                 <button className="modal-close-btn" onClick={() => setShowMemoryModal(false)}><X size={16} /></button>
               </div>
               <div className="modal-body">

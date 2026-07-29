@@ -114,10 +114,16 @@ export const chatAPI = {
     return response.data;
   },
 
-  generateResponse: async (messages) => {
-    const response = await api.post('/chat/generate', { messages });
+  getModels: async () => {
+    const response = await api.get('/models');
     return response.data;
   },
+
+  generateResponse: async (messages, model) => {
+    const response = await api.post('/chat/generate', { messages, model });
+    return response.data;
+  },
+
 };
 
 export default api;

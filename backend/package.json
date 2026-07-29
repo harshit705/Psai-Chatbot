@@ -6,7 +6,9 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
-    "test-connection": "node test-connection.js"
+    "test-connection": "node test-connection.js",
+    "test": "node --test test-gateway.js",
+    "load-test": "node load-test.js"
   },
   "engines": {
     "node": ">=20.0.0"

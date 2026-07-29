@@ -10,6 +10,10 @@ const dotenv = require('dotenv');
 
 const authRoutes = require('./routes/auth');
 const chatRoutes = require('./routes/chat');
+const modelsRoutes = require('./routes/models');
+const healthRoutes = require('./routes/health');
+
+
 
 // Load environment variables
 dotenv.config();
@@ -77,15 +81,10 @@ mongoose
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/chat', chatRoutes);
+app.use('/api/models', modelsRoutes);
+app.use('/api/health', healthRoutes);
+app.use('/api/metrics', (req, res) => res.json(require('./services/aiGateway').getMetrics()));
 
-// Health check
-app.get('/api/health', (req, res) => {
-  res.json({ 
-    status: 'healthy', 
-    uptime: process.uptime(),
-    timestamp: new Date().toISOString()
-  });
-});
 
 // 404 handler
 app.use((req, res) => {
