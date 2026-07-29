@@ -5,7 +5,7 @@ const dns = require('dns');
 dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 // Fail-fast environment validation
-const requiredEnvVars = ['TARQAAI_API_KEY', 'MONGODB_URI'];
+const requiredEnvVars = ['MONGODB_URI'];
 for (const envVar of requiredEnvVars) {
   if (!process.env[envVar]) {
     console.error(JSON.stringify({
