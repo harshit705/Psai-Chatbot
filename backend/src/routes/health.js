@@ -1,12 +1,24 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const router = express.Router();
 const aiProviders = require('../config/aiProviders');
 const aiGateway = require('../services/aiGateway');
 
+const DB_STATES = {
+  0: 'disconnected',
+  1: 'connected',
+  2: 'connecting',
+  3: 'disconnecting',
+};
+
 // GET /api/health
 router.get('/', (req, res) => {
-  res.json({
-    status: 'healthy',
+  const readyState = mongoose.connection.readyState;
+  const isConnected = readyState === 1;
+
+  res.status(isConnected ? 200 : 503).json({
+    status: isConnected ? 'healthy' : 'degraded',
+    database: DB_STATES[readyState] || 'unknown',
     uptime: process.uptime(),
     timestamp: new Date().toISOString()
   });

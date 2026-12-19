@@ -1,8 +1,4 @@
 require('dotenv').config();
-const dns = require('dns');
-
-// Force DNS servers to resolve SRV records correctly on local machine
-dns.setServers(['8.8.8.8', '1.1.1.1']);
 
 // Fail-fast environment validation
 const requiredEnvVars = ['MONGODB_URI'];
@@ -17,21 +13,32 @@ for (const envVar of requiredEnvVars) {
   }
 }
 
+const mongoose = require('mongoose');
 const app = require('./app');
+const connectDB = require('./config/db');
 
 const PORT = process.env.PORT || 5000;
 
-const mongoose = require('mongoose');
+let server;
 
-const server = app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
-});
+async function startServer() {
+  try {
+    await connectDB();
+    server = app.listen(PORT, () => {
+      console.log(`🚀 Server running on port ${PORT}`);
+    });
+  } catch (err) {
+    console.error('❌ MongoDB connection error:', err.message);
+    process.exit(1);
+  }
+}
+
+startServer();
 
 // Graceful shutdown
 const gracefulShutdown = async () => {
   console.log('Received shutdown signal, shutting down gracefully...');
-  server.close(async () => {
-    console.log('HTTP server closed.');
+  const closeDbAndExit = async () => {
     try {
       await mongoose.connection.close();
       console.log('MongoDB connection closed.');
@@ -40,7 +47,16 @@ const gracefulShutdown = async () => {
       console.error('Error during database disconnection:', err);
       process.exit(1);
     }
-  });
+  };
+
+  if (server) {
+    server.close(async () => {
+      console.log('HTTP server closed.');
+      await closeDbAndExit();
+    });
+  } else {
+    await closeDbAndExit();
+  }
 };
 
 process.on('SIGTERM', gracefulShutdown);

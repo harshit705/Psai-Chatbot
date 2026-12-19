@@ -1,9 +1,4 @@
-const dns = require('dns');
-// Force Google/Cloudflare DNS for MongoDB Atlas SRV record resolution
-dns.setServers(['8.8.8.8', '1.1.1.1']);
-
 const express = require('express');
-const mongoose = require('mongoose');
 const cors = require('cors');
 const compression = require('compression');
 const dotenv = require('dotenv');
@@ -62,21 +57,6 @@ app.use(compression());
 // Body Parser Middleware
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
-
-// ✅ MongoDB Atlas Connection
-mongoose
-  .connect(process.env.MONGODB_URI, {
-    maxPoolSize: 20,
-    serverSelectionTimeoutMS: 5000,
-    socketTimeoutMS: 45000
-  })
-  .then(() => {
-    console.log('✅ MongoDB Atlas connected successfully');
-  })
-  .catch((err) => {
-    console.error('❌ MongoDB connection error:', err.message);
-    process.exit(1);
-  });
 
 // Routes
 app.use('/api/auth', authRoutes);
