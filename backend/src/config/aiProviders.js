@@ -3,7 +3,7 @@ dotenv.config();
 
 const aiProviders = {
   tarqaai: {
-    apiKey: process.env.TARQAAI_API_KEY || 'tai-97744de242462b46cf19678d37351784',
+    apiKey: process.env.TARQAAI_API_KEY,
     apiUrl: process.env.TARQAAI_API_URL || 'https://dev.tarqaai.com/api/v1/chat/completions',
   },
   openrouter: {

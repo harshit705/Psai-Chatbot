@@ -19,74 +19,74 @@ import ProfileEdit from './components/ProfileEdit';
 const BOT_AVATAR = "https://api.dicebear.com/7.x/bottts/svg?seed=Ollama";
 
 const QUICK_PILLS = [
-  { label: 'Extract Requirements', icon: '📋', prompt: 'Please extract all the key technical and financial requirements from this tender document.' },
-  { label: 'Generate Checklist', icon: '✓', prompt: 'Generate a comprehensive compliance checklist for this procurement notice.' },
-  { label: 'Financial Analysis', icon: '📊', prompt: 'Perform a financial feasibility and cost analysis for this bid.' },
-  { label: 'Risk Analysis', icon: '⚠️', prompt: 'Identify and analyze potential risks and mitigation strategies for this project.' },
-  { label: 'Compare Documents', icon: '🔄', prompt: 'Compare these two procurement documents and highlight the differences.' },
-  { label: 'Create Proposal', icon: '✍️', prompt: 'Draft a professional executive summary for our procurement proposal.' },
+  { label: 'Explain Code', icon: '💻', prompt: 'Explain how this code works step by step and suggest improvements.' },
+  { label: 'Debug Error', icon: '🐛', prompt: 'Help me debug this error and explain the root cause with a clean fix.' },
+  { label: 'Draft & Rewrite', icon: '✍️', prompt: 'Rewrite this text to make it clearer, concise, and professional.' },
+  { label: 'Summarize', icon: '⚡', prompt: 'Summarize the key takeaways and action items from this content.' },
+  { label: 'System Design', icon: '🏗️', prompt: 'Design a scalable architecture for this feature with pros and cons.' },
+  { label: 'Brainstorm', icon: '💡', prompt: 'Give me 5 creative, practical ideas to solve this problem.' },
 ];
 
 const FEATURE_CARDS = [
   {
     id: 1,
-    title: '📋 Extract Requirements',
-    subtitle: 'Tenders & NITs',
+    title: '💻 Code & Debug Assistant',
+    subtitle: 'Full-Stack Engineering',
     stats: '★★★★★ 4.8k uses',
-    description: 'Deconstruct complex tender documents and retrieve key experience and eligibility parameters instantly.',
+    description: 'Write clean functions, debug stack traces, refactor legacy code, and generate unit tests in seconds.',
     icon: FileText,
     badge: 'Most Popular',
     badgeClass: 'badge-popular',
-    iconBg: 'rgba(245, 158, 11, 0.15)',
-    iconColor: '#F59E0B',
-    prompt: 'Extract all key eligibility and experience requirements from this tender.'
+    iconBg: 'rgba(5, 150, 105, 0.10)',
+    iconColor: '#059669',
+    prompt: 'Help me write and optimize a clean function for this task.'
   },
   {
     id: 2,
-    title: '✓ Generate Checklist',
-    subtitle: 'Compliance & Risk',
+    title: '🏗️ Architecture & Docs',
+    subtitle: 'API & System Design',
     stats: '★★★★☆ 3.2k uses',
-    description: 'Generate a detailed step-by-step compliance checklist to make sure your bid meets all qualifications.',
+    description: 'Design REST APIs, database schemas, and step-by-step technical documentation effortlessly.',
     icon: ShieldCheck,
     badge: 'Recommended',
     badgeClass: 'badge-recommended',
-    iconBg: 'rgba(34, 197, 94, 0.15)',
-    iconColor: '#22C55E',
-    prompt: 'Create a compliance checklist for this procurement document.'
+    iconBg: 'rgba(5, 150, 105, 0.10)',
+    iconColor: '#059669',
+    prompt: 'Design a clean API and database schema for this project.'
   },
   {
     id: 3,
-    title: '📊 Financial Evaluator',
-    subtitle: 'Turnover & Solvency',
+    title: '⚡ Instant Summarizer',
+    subtitle: 'Notes & Research',
     stats: '★★★★★ 2.9k uses',
-    description: 'Analyze average annual turnover, financial solvency, and EMD requirements for bids.',
+    description: 'Turn long articles, transcripts, or documents into crisp bullet points and actionable next steps.',
     icon: BarChart3,
     badge: 'New & Hot',
     badgeClass: 'badge-new',
-    iconBg: 'rgba(245, 158, 11, 0.15)',
-    iconColor: '#F59E0B',
-    prompt: 'Analyze the financial criteria and solvency requirements in this document.'
+    iconBg: 'rgba(5, 150, 105, 0.10)',
+    iconColor: '#059669',
+    prompt: 'Summarize this into clear bullet points and key takeaways.'
   },
   {
     id: 4,
-    title: '✍️ Bid Proposal Writer',
-    subtitle: 'Executive Summaries',
+    title: '✍️ Writing & Ideation',
+    subtitle: 'Emails & Content',
     stats: '★★★★★ 5.1k uses',
-    description: 'Draft high-quality executive summaries, technical proposals, and cover letters for bids.',
+    description: 'Draft polished emails, blog posts, READMEs, and product copy tailored to your exact tone.',
     icon: Edit,
     badge: 'Essential',
     badgeClass: 'badge-essential',
-    iconBg: 'rgba(245, 158, 11, 0.15)',
-    iconColor: '#F59E0B',
-    prompt: 'Write a professional bid proposal executive summary.'
+    iconBg: 'rgba(5, 150, 105, 0.10)',
+    iconColor: '#059669',
+    prompt: 'Help me draft a clear, engaging message for this topic.'
   }
 ];
 
 const CONVERSATION_SUGGESTIONS = [
-  { label: 'Extract Requirements', prompt: 'Please extract all the key technical and financial requirements from this tender document.' },
-  { label: 'Generate Checklist', prompt: 'Generate a compliance checklist for this procurement notice.' },
-  { label: 'Financial Analysis', prompt: 'Perform a financial feasibility and cost analysis for this bid.' },
-  { label: 'Risk Analysis', prompt: 'Identify and analyze potential risks for this project.' }
+  { label: 'Explain Code', prompt: 'Explain this step by step with examples.' },
+  { label: 'Optimize', prompt: 'How can I optimize this for better performance and readability?' },
+  { label: 'Summarize', prompt: 'Summarize the key points in 3 concise bullets.' },
+  { label: 'Write Tests', prompt: 'Write unit tests covering edge cases for this.' }
 ];
 
 const PREVIEWABLE_LANGS = new Set(['html', 'css', 'javascript', 'js', 'jsx', 'react', 'tsx', 'ts']);
@@ -286,20 +286,20 @@ function AuthScreen({ authMode, setAuthMode, onLogin }) {
       <div className="auth-box">
         <div className="auth-brand">
           <div className="auth-zap-badge">
-            <Zap size={24} color="#F59E0B" />
+            <Zap size={22} color="#059669" />
           </div>
-          <h1>PSAI Workspace</h1>
+          <h1>PSAI<span style={{ color: '#059669' }}>.</span> Workspace</h1>
         </div>
 
         {authMode === 'login' && (
           <div className="auth-form">
             <h2>Welcome Back</h2>
-            <p className="auth-subtitle">Enter your credentials to access your AI workspace</p>
+            <p className="auth-subtitle">Sign in to continue to your AI workspace</p>
             {error && <div className="error">{error}</div>}
             {success && <div className="success">{success}</div>}
             <input type="email" placeholder="Email Address" value={email} onChange={(e) => setEmail(e.target.value)} onKeyPress={handleKeyPress} disabled={loading} />
             <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} onKeyPress={handleKeyPress} disabled={loading} />
-            <button className="auth-submit-btn" onClick={handleLogin} disabled={loading}>{loading ? 'Logging in...' : 'Login to Workspace'}</button>
+            <button className="auth-submit-btn" onClick={handleLogin} disabled={loading}>{loading ? 'Signing in...' : 'Sign In to Workspace'}</button>
             <div className="auth-links">
               <button onClick={() => setAuthMode('signup')} disabled={loading}>Create Account</button>
               <button onClick={() => setAuthMode('forgot')} disabled={loading}>Forgot Password?</button>
@@ -309,17 +309,17 @@ function AuthScreen({ authMode, setAuthMode, onLogin }) {
 
         {authMode === 'signup' && (
           <div className="auth-form">
-            <h2>Create Account</h2>
-            <p className="auth-subtitle">Join thousands of developers building with PSAI</p>
+            <h2>Create Your Account</h2>
+            <p className="auth-subtitle">Start your free AI workspace for writing, coding &amp; brainstorming</p>
             {error && <div className="error">{error}</div>}
             {success && <div className="success">{success}</div>}
             <input type="text" placeholder="Full Name" value={name} onChange={(e) => setName(e.target.value)} onKeyPress={handleKeyPress} disabled={loading} />
             <input type="email" placeholder="Email Address" value={email} onChange={(e) => setEmail(e.target.value)} onKeyPress={handleKeyPress} disabled={loading} />
             <input type="password" placeholder="Password (min 6 characters)" value={password} onChange={(e) => setPassword(e.target.value)} onKeyPress={handleKeyPress} disabled={loading} />
             <input type="password" placeholder="Confirm Password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} onKeyPress={handleKeyPress} disabled={loading} />
-            <button className="auth-submit-btn" onClick={handleSignup} disabled={loading}>{loading ? 'Creating account...' : 'Sign Up Free'}</button>
+            <button className="auth-submit-btn" onClick={handleSignup} disabled={loading}>{loading ? 'Creating account...' : 'Create Free Account'}</button>
             <div className="auth-links">
-              <button onClick={() => setAuthMode('login')} disabled={loading}>Already have an account? Login</button>
+              <button onClick={() => setAuthMode('login')} disabled={loading}>Already have an account? Sign In</button>
             </div>
           </div>
         )}

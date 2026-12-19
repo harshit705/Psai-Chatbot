@@ -13,9 +13,7 @@ const router = express.Router();
 // Get all sessions for user
 router.get('/sessions', authenticate, async (req, res) => {
   try {
-    // ✅ Optimized: only fetch sessionName field (lean) for faster response
-    const chats = await Chat.find({ userId: req.user._id }).select('sessionName').lean();
-    const sessions = [...new Set(chats.map(chat => chat.sessionName))];
+    const sessions = await Chat.findSessionsByUser(req.user._id);
     
     // Ensure default session exists
     if (!sessions.includes('default')) {

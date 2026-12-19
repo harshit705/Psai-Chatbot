@@ -13,14 +13,15 @@ const authenticate = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, JWT_SECRET);
-    const user = await User.findById(decoded.userId).select('-password');
+    const user = await User.findById(decoded.userId);
 
     if (!user) {
       return res.status(401).json({ error: 'User not found' });
     }
 
-    req.user = user;
-    req.userId = user._id;
+    const { password, _initialPassword, ...safeUser } = user;
+    req.user = safeUser;
+    req.userId = user.id;
     next();
   } catch (error) {
     res.status(401).json({ error: 'Invalid token' });

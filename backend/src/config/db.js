@@ -1,40 +1,74 @@
-const dns = require('dns');
-const mongoose = require('mongoose');
+const { neon } = require('@neondatabase/serverless');
 
-let listenersRegistered = false;
+const connectionString = process.env.DATABASE_URL || process.env.POSTGRES_URL;
 
-/**
- * Connect to MongoDB Atlas with connection lifecycle listeners.
- * Forces public DNS resolvers in non-production environments for SRV lookups.
- */
-async function connectDB() {
-  if (process.env.NODE_ENV !== 'production') {
-    dns.setServers(['8.8.8.8', '1.1.1.1']);
-  }
-
-  if (!listenersRegistered) {
-    mongoose.connection.on('error', (err) => {
-      console.error('❌ MongoDB runtime error:', err.message);
-    });
-
-    mongoose.connection.on('disconnected', () => {
-      console.warn('⚠️ MongoDB disconnected.');
-    });
-
-    mongoose.connection.on('reconnected', () => {
-      console.log('✅ MongoDB reconnected.');
-    });
-
-    listenersRegistered = true;
-  }
-
-  await mongoose.connect(process.env.MONGODB_URI, {
-    maxPoolSize: 20,
-    serverSelectionTimeoutMS: 5000,
-    socketTimeoutMS: 45000,
-  });
-
-  console.log('✅ MongoDB Atlas connected successfully');
+let sqlClient = null;
+if (connectionString) {
+  sqlClient = neon(connectionString, { fullResults: true });
 }
 
-module.exports = connectDB;
+async function query(text, params = []) {
+  if (!sqlClient) {
+    throw new Error('DATABASE_URL (or POSTGRES_URL) environment variable is missing.');
+  }
+  return sqlClient.query(text, params);
+}
+
+const pool = {
+  query,
+  end: async () => {},
+};
+
+/**
+ * Connect to Neon PostgreSQL over HTTPS (port 443) and ensure tables/indexes exist.
+ */
+async function connectDB() {
+  if (!connectionString) {
+    throw new Error('DATABASE_URL (or POSTGRES_URL) environment variable is missing.');
+  }
+
+  await query('SELECT 1');
+
+  await query(`
+    CREATE TABLE IF NOT EXISTS users (
+      id SERIAL PRIMARY KEY,
+      name VARCHAR(255) NOT NULL,
+      email VARCHAR(255) UNIQUE NOT NULL,
+      password VARCHAR(255) NOT NULL,
+      avatar TEXT DEFAULT NULL,
+      reset_token VARCHAR(255) DEFAULT NULL,
+      reset_token_expiry TIMESTAMPTZ DEFAULT NULL,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `);
+
+  await query(`
+    CREATE TABLE IF NOT EXISTS chats (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      session_name VARCHAR(255) NOT NULL DEFAULT 'default',
+      messages JSONB NOT NULL DEFAULT '[]'::jsonb,
+      created_at TIMESTAMPTZ DEFAULT NOW(),
+      updated_at TIMESTAMPTZ DEFAULT NOW(),
+      UNIQUE (user_id, session_name)
+    )
+  `);
+
+  await query(`
+    CREATE INDEX IF NOT EXISTS idx_chats_user_session ON chats (user_id, session_name)
+  `);
+
+  console.log('✅ Neon PostgreSQL connected successfully (HTTPS/443)');
+}
+
+async function closeDB() {
+  return Promise.resolve();
+}
+
+module.exports = {
+  pool,
+  connectDB,
+  closeDB,
+  query,
+};

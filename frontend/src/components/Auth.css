@@ -1,121 +1,111 @@
-/* ==================== PSAI AUTH PREMIUM THEME ==================== */
-@import url('https://fonts.googleapis.com/css2?family=Plus Jakarta Sans:wght@300;400;500;600;700;800&display=swap');
-
-:root {
-  --bg: #050608;
-  --card: rgba(255, 255, 255, 0.07);
-  --border: rgba(255, 255, 255, 0.12);
-  --primary: #F59E0B;
-  --secondary: #D97706;
-  --primary-glow: rgba(245, 158, 11, 0.45);
-  --text: #FFFFFF;
-  --muted: #94A3B8;
-  --input-bg: rgba(255, 255, 255, 0.05);
-}
+/* ==================== PSAI PORCELAIN & EMERALD AUTH THEME ==================== */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 /* ==================== AUTH CONTAINER ==================== */
 .auth-container {
+  --bg: #FAFAF8;
+  --card: #FFFFFF;
+  --border: #E6E4DD;
+  --border-strong: #D6D3C9;
+  --ink: #111110;
+  --ink-secondary: #57534E;
+  --ink-muted: #78716C;
+  --emerald: #059669;
+  --emerald-deep: #064E3B;
+  --input-bg: #F4F3EF;
+
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: var(--bg);
-  padding: 20px;
+  background:
+    radial-gradient(circle at 82% 16%, rgba(5, 150, 105, 0.08), transparent 42%),
+    radial-gradient(circle at 16% 84%, rgba(180, 83, 9, 0.05), transparent 40%),
+    var(--bg);
+  background-image:
+    radial-gradient(circle at 82% 16%, rgba(5, 150, 105, 0.08), transparent 42%),
+    radial-gradient(circle at 16% 84%, rgba(180, 83, 9, 0.05), transparent 40%),
+    radial-gradient(rgba(17, 17, 16, 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px;
+  padding: 24px;
   font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
   position: relative;
   overflow: hidden;
 }
 
-/* Gradient orbs behind the form */
-.auth-container::before {
-  content: '';
-  position: fixed;
-  top: -200px; left: -200px;
-  width: 600px; height: 600px;
-  background: radial-gradient(circle, rgba(245, 158, 11,0.25) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 0;
-  filter: blur(60px);
-}
-.auth-container::after {
-  content: '';
-  position: fixed;
-  bottom: -150px; right: -150px;
-  width: 500px; height: 500px;
-  background: radial-gradient(circle, rgba(217, 119, 6,0.2) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 0;
-  filter: blur(60px);
-}
-
 /* ==================== AUTH CARD ==================== */
 .auth-card {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--card);
   border: 1px solid var(--border);
   border-radius: 20px;
-  box-shadow: 0 0 60px rgba(245, 158, 11, 0.2), 0 30px 60px rgba(0,0,0,0.4);
+  box-shadow:
+    0 24px 64px rgba(17, 17, 16, 0.08),
+    0 4px 16px rgba(5, 150, 105, 0.04);
   padding: 44px 40px;
   width: 100%;
   max-width: 440px;
   position: relative;
   z-index: 1;
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  animation: auth-card-in 0.5s ease both;
+  animation: auth-card-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes auth-card-in {
-  from { opacity: 0; transform: translateY(24px); }
+  from { opacity: 0; transform: translateY(20px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
 /* Logo at the top */
 .auth-card::before {
-  content: 'PSAI';
+  content: 'PSAI.';
   display: block;
   text-align: center;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 800;
-  letter-spacing: 3px;
-  background: linear-gradient(135deg, #FBBF24, #F59E0B);
+  letter-spacing: -0.04em;
+  background: linear-gradient(135deg, #111110 35%, #059669 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  margin-bottom: 28px;
+  margin-bottom: 22px;
 }
 
 .auth-card h2 {
   margin: 0 0 6px 0;
-  color: var(--text);
-  font-size: 26px;
-  font-weight: 700;
+  color: var(--ink);
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   text-align: center;
 }
 
 .auth-subtitle {
-  color: var(--muted);
-  margin: 0 0 32px 0;
+  color: var(--ink-secondary);
+  margin: 0 0 28px 0;
   font-size: 14px;
   text-align: center;
+  line-height: 1.5;
 }
 
 /* ==================== BACK BUTTON ==================== */
 .back-button {
   position: absolute;
-  top: 20px; left: 20px;
-  background: none;
-  border: none;
-  color: var(--muted);
+  top: 20px;
+  left: 20px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ink-muted);
   cursor: pointer;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 600;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: 999px;
   font-family: 'Plus Jakarta Sans', sans-serif;
   transition: all 0.2s ease;
 }
 .back-button:hover:not(:disabled) {
-  background: rgba(255,255,255,0.08);
-  color: var(--text);
+  background: var(--input-bg);
+  border-color: var(--border);
+  color: var(--ink);
 }
 .back-button:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -123,87 +113,94 @@
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
 }
 
 .form-group label {
-  color: var(--muted);
-  font-weight: 500;
-  font-size: 13px;
-  letter-spacing: 0.3px;
+  color: var(--ink-secondary);
+  font-weight: 600;
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
 }
 
 .form-group input {
-  padding: 13px 16px;
+  padding: 12px 15px;
   background: var(--input-bg);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 11px;
   font-size: 14px;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  color: var(--text);
-  transition: all 0.25s ease;
+  color: var(--ink);
+  transition: all 0.2s ease;
   outline: none;
 }
 
-.form-group input::placeholder { color: rgba(148,163,184,0.5); }
+.form-group input::placeholder {
+  color: var(--ink-muted);
+}
 
 .form-group input:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(245, 158, 11,0.2);
-  background: rgba(255,255,255,0.08);
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+  background: #FFFFFF;
 }
 
 .form-group input:disabled {
-  opacity: 0.5;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
-.form-group small { color: var(--muted); font-size: 12px; margin-top: -3px; }
+.form-group small {
+  color: var(--ink-muted);
+  font-size: 12px;
+  margin-top: -2px;
+}
 
 /* ==================== AUTH BUTTON ==================== */
 .auth-button {
+  margin-top: 4px;
   padding: 13px 20px;
-  background: linear-gradient(135deg, #F59E0B, #D97706);
-  color: white;
+  background: var(--ink);
+  color: #FFFFFF;
   border: none;
-  border-radius: 10px;
-  font-size: 15px;
-  font-weight: 700;
+  border-radius: 999px;
+  font-size: 14.5px;
+  font-weight: 600;
   font-family: 'Plus Jakarta Sans', sans-serif;
   cursor: pointer;
-  transition: all 0.25s ease;
-  box-shadow: 0 0 24px rgba(245, 158, 11,0.35);
-  letter-spacing: 0.3px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 6px 18px rgba(17, 17, 16, 0.16);
 }
 .auth-button:hover:not(:disabled) {
-  transform: translateY(-2px) scale(1.01);
-  box-shadow: 0 0 40px rgba(245, 158, 11,0.6);
+  background: var(--emerald-deep);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px rgba(6, 78, 59, 0.24);
 }
 .auth-button:active:not(:disabled) { transform: translateY(0); }
 .auth-button:disabled { opacity: 0.6; cursor: not-allowed; }
 
 /* ==================== MESSAGES ==================== */
 .error-message {
-  padding: 12px 16px;
-  background: rgba(220, 38, 38, 0.15);
-  color: #FCA5A5;
-  border: 1px solid rgba(220,38,38,0.3);
+  padding: 12px 14px;
+  background: #FEF2F2;
+  color: #991B1B;
+  border: 1px solid #FECACA;
   border-radius: 10px;
   font-size: 13px;
   line-height: 1.5;
 }
 
 .success-message {
-  padding: 12px 16px;
-  background: rgba(34, 197, 94, 0.12);
-  color: #86EFAC;
-  border: 1px solid rgba(34,197,94,0.25);
+  padding: 12px 14px;
+  background: #ECFDF5;
+  color: #065F46;
+  border: 1px solid #A7F3D0;
   border-radius: 10px;
   font-size: 13px;
   line-height: 1.5;
@@ -213,23 +210,23 @@
 .auth-footer {
   margin-top: 20px;
   text-align: center;
-  padding-top: 20px;
+  padding-top: 18px;
   border-top: 1px solid var(--border);
 }
 
 .forgot-password-link {
   background: none;
   border: none;
-  color: var(--secondary);
+  color: var(--emerald);
   cursor: pointer;
   font-size: 13px;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  transition: all 0.2s;
+  transition: color 0.2s;
   padding: 0;
-  font-weight: 500;
+  font-weight: 600;
 }
 .forgot-password-link:hover:not(:disabled) {
-  color: #FBBF24;
+  color: var(--emerald-deep);
   text-decoration: underline;
 }
 .forgot-password-link:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -239,20 +236,23 @@
   margin-top: 16px;
   text-align: center;
   font-size: 13px;
-  color: var(--muted);
+  color: var(--ink-secondary);
 }
 .auth-switch button {
   background: none;
   border: none;
-  color: var(--secondary);
+  color: var(--emerald);
   cursor: pointer;
   font-size: 13px;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-weight: 600;
+  font-weight: 700;
   padding: 0;
   transition: color 0.2s;
 }
-.auth-switch button:hover { color: #FBBF24; }
+.auth-switch button:hover {
+  color: var(--emerald-deep);
+  text-decoration: underline;
+}
 
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 480px) {

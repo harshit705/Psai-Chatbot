@@ -1,24 +1,22 @@
 const express = require('express');
-const mongoose = require('mongoose');
 const router = express.Router();
+const { pool } = require('../config/db');
 const aiProviders = require('../config/aiProviders');
 const aiGateway = require('../services/aiGateway');
 
-const DB_STATES = {
-  0: 'disconnected',
-  1: 'connected',
-  2: 'connecting',
-  3: 'disconnecting',
-};
-
 // GET /api/health
-router.get('/', (req, res) => {
-  const readyState = mongoose.connection.readyState;
-  const isConnected = readyState === 1;
+router.get('/', async (req, res) => {
+  let dbConnected = false;
+  try {
+    await pool.query('SELECT 1');
+    dbConnected = true;
+  } catch {
+    dbConnected = false;
+  }
 
-  res.status(isConnected ? 200 : 503).json({
-    status: isConnected ? 'healthy' : 'degraded',
-    database: DB_STATES[readyState] || 'unknown',
+  res.status(dbConnected ? 200 : 503).json({
+    status: dbConnected ? 'healthy' : 'degraded',
+    database: dbConnected ? 'connected' : 'disconnected',
     uptime: process.uptime(),
     timestamp: new Date().toISOString()
   });
@@ -34,14 +32,13 @@ router.get('/providers', async (req, res) => {
 
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 2000); // 2 second fast timeout
+    const timeout = setTimeout(() => controller.abort(), 2000);
 
-    // Reachability check
     const response = await fetch(tarqaaiConfig.apiUrl.replace('/chat/completions', '/models'), {
       headers: { 'Authorization': `Bearer ${tarqaaiConfig.apiKey}` },
       signal: controller.signal
     });
-    
+
     clearTimeout(timeout);
     tarqaaiReachable = response.ok;
   } catch (error) {

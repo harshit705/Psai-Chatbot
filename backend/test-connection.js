@@ -1,44 +1,29 @@
-// MongoDB Connection Test Script
-// Run this to check if MongoDB is connected: node test-connection.js
+// Neon PostgreSQL Connection Test Script
+// Run this to check if PostgreSQL is connected: node test-connection.js
 
-const mongoose = require('mongoose');
-const dotenv = require('dotenv');
-const dns = require('dns');
+require('dotenv').config();
+const { connectDB, closeDB, pool } = require('./src/config/db');
 
-// Force DNS servers to resolve SRV records correctly on local machine
-dns.setServers(['8.8.8.8', '1.1.1.1']);
+const dbUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
 
-dotenv.config();
-
-const MONGODB_URI = process.env.MONGODB_URI;
-
-if (!MONGODB_URI) {
-  console.error('❌ MONGODB_URI environment variable is not defined in your .env file.');
+if (!dbUrl) {
+  console.error('❌ DATABASE_URL environment variable is not defined in your .env file.');
   process.exit(1);
 }
 
-console.log('🔄 Testing MongoDB Atlas connection...');
-console.log('📍 Connection URI:', MONGODB_URI.replace(/\/\/.*@/, '//***:***@')); // Hide password
+console.log('🔄 Testing Neon PostgreSQL connection...');
+console.log('📍 Connection URI:', dbUrl.replace(/\/\/.*@/, '//***:***@'));
 
-mongoose
-  .connect(MONGODB_URI, {
-    maxPoolSize: 20,
-    serverSelectionTimeoutMS: 5000,
-    socketTimeoutMS: 45000
-  })
-  .then(() => {
-    console.log('✅ MongoDB connected successfully!');
-    console.log('✅ Database:', mongoose.connection.name);
-    console.log('✅ Host:', mongoose.connection.host);
-    console.log('✅ Port:', mongoose.connection.port);
+connectDB()
+  .then(async () => {
+    const res = await pool.query('SELECT current_database() AS db, version() AS version');
+    console.log('✅ Database:', res.rows[0].db);
+    console.log('✅ Version:', res.rows[0].version.split(',')[0]);
+    await closeDB();
     process.exit(0);
   })
-  .catch((err) => {
-    console.error('❌ MongoDB connection error:', err.message);
-    console.log('\n💡 Solutions:');
-    console.log('1. Verify MONGODB_URI in backend/.env file');
-    console.log('2. Ensure your current IP address is whitelisted on your Atlas cluster');
-    console.log('3. Verify database user credentials (e.g. username and password)');
-    console.log('4. Check network connection and DNS settings');
+  .catch(async (err) => {
+    console.error('❌ PostgreSQL connection error:', err.message);
+    await closeDB().catch(() => {});
     process.exit(1);
   });
