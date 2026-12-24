@@ -1945,3 +1945,112 @@ body {
     flex-shrink: 0;
   }
 }
+
+/* ==================== UX CONTRAST & POLISH ==================== */
+.header-right-group {
+  background: #FFFFFF !important;
+  border: 1px solid #E6E4DD !important;
+  box-shadow: 0 2px 10px rgba(17, 17, 16, 0.04) !important;
+}
+
+.header-pill-btn,
+.header-icon-btn {
+  background: #F4F3EF !important;
+  color: #111110 !important;
+  border: 1px solid #E6E4DD !important;
+}
+
+.header-pill-btn:hover,
+.header-icon-btn:hover {
+  background: #E6E4DD !important;
+  color: #111110 !important;
+}
+
+.model-selector-pill {
+  background: #ECFDF5 !important;
+  border: 1px solid #A7F3D0 !important;
+  color: #065F46 !important;
+  font-weight: 600 !important;
+}
+
+.model-selector-pill:hover {
+  background: #D1FAE5 !important;
+}
+
+.sidebar-group-label {
+  color: #78716C !important;
+  opacity: 1 !important;
+}
+
+.sidebar-item,
+.sidebar-session-item {
+  color: #44403C !important;
+}
+
+.sidebar-item:hover,
+.sidebar-session-item:hover {
+  background: rgba(17, 17, 16, 0.05) !important;
+  color: #111110 !important;
+}
+
+.sidebar-item.active,
+.sidebar-session-item.active {
+  background: #ECFDF5 !important;
+  color: #065F46 !important;
+  border-color: #A7F3D0 !important;
+  font-weight: 600 !important;
+}
+
+.feature-card,
+.quick-action-pill {
+  background: #FFFFFF !important;
+  border: 1px solid #E6E4DD !important;
+  color: #111110 !important;
+  box-shadow: 0 4px 16px rgba(17, 17, 16, 0.04) !important;
+}
+
+.feature-card:hover,
+.quick-action-pill:hover {
+  border-color: #059669 !important;
+  box-shadow: 0 10px 26px rgba(17, 17, 16, 0.07) !important;
+}
+
+.suggestion-chip {
+  background: #FFFFFF !important;
+  border: 1px solid #E6E4DD !important;
+  color: #111110 !important;
+  box-shadow: 0 2px 8px rgba(17, 17, 16, 0.04) !important;
+}
+
+.suggestion-chip:hover {
+  background: #ECFDF5 !important;
+  border-color: #059669 !important;
+  color: #065F46 !important;
+}
+
+.composer-toggle-chip {
+  background: #F4F3EF !important;
+  border: 1px solid #E6E4DD !important;
+  color: #57534E !important;
+}
+
+.composer-toggle-chip:hover {
+  border-color: #D6D3C9 !important;
+  color: #111110 !important;
+}
+
+.composer-toggle-chip.active {
+  background: #111110 !important;
+  border-color: #111110 !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+
+.composer-tool-btn {
+  color: #57534E !important;
+}
+
+.composer-tool-btn:hover {
+  background: #F4F3EF !important;
+  color: #111110 !important;
+}

@@ -7,13 +7,17 @@
     "axios": "^1.9.0",
     "framer-motion": "^11.18.2",
     "lucide-react": "^1.21.0",
+    "mammoth": "^1.13.1",
+    "papaparse": "^5.7.2",
+    "pdfjs-dist": "^6.5.438",
     "react": "^18.2.0",
     "react-copy-to-clipboard": "^5.1.1",
     "react-dom": "^18.2.0",
     "react-markdown": "^10.1.0",
     "react-scripts": "5.0.1",
     "react-syntax-highlighter": "^16.1.1",
-    "web-vitals": "^2.1.4"
+    "web-vitals": "^2.1.4",
+    "xlsx": "^0.18.5"
   },
   "scripts": {
     "start": "react-scripts start",

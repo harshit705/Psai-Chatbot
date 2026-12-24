@@ -24,38 +24,34 @@ router.get('/', async (req, res) => {
 
 // GET /api/health/providers
 router.get('/providers', async (req, res) => {
-  const tarqaaiConfig = aiProviders.tarqaai;
   const openrouterConfig = aiProviders.openrouter;
 
-  let tarqaaiReachable = false;
-  let tarqaaiError = null;
+  let openrouterReachable = false;
+  let openrouterError = null;
 
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 2000);
+    const timeout = setTimeout(() => controller.abort(), 3000);
 
-    const response = await fetch(tarqaaiConfig.apiUrl.replace('/chat/completions', '/models'), {
-      headers: { 'Authorization': `Bearer ${tarqaaiConfig.apiKey}` },
+    const response = await fetch(openrouterConfig.apiUrl.replace('/chat/completions', '/models'), {
+      headers: { 'Authorization': `Bearer ${openrouterConfig.apiKey}` },
       signal: controller.signal
     });
 
     clearTimeout(timeout);
-    tarqaaiReachable = response.ok;
+    openrouterReachable = response.ok;
   } catch (error) {
-    tarqaaiReachable = false;
-    tarqaaiError = error.message;
+    openrouterReachable = false;
+    openrouterError = error.message;
   }
 
   res.json({
     timestamp: new Date().toISOString(),
     providers: {
-      tarqaai: {
-        configured: !!tarqaaiConfig.apiKey,
-        reachable: tarqaaiReachable,
-        error: tarqaaiError
-      },
       openrouter: {
-        configured: !!openrouterConfig.apiKey
+        configured: !!openrouterConfig.apiKey,
+        reachable: openrouterReachable,
+        error: openrouterError
       }
     },
     gatewayMetrics: aiGateway.getMetrics()

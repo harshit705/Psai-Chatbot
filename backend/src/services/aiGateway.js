@@ -6,18 +6,12 @@ const CircuitBreaker = require('./circuitBreaker');
 
 // Lazy-load providers
 const providers = {
-  tarqaai: require('./providers/tarqaai'),
   openrouter: require('./providers/openrouter'),
-  openai: require('./providers/openai'),
-  anthropic: require('./providers/anthropic')
 };
 
 // Initialize Circuit Breakers for each provider
 const breakers = {
-  tarqaai: new CircuitBreaker('tarqaai', 5, 30000),
   openrouter: new CircuitBreaker('openrouter', 5, 30000),
-  openai: new CircuitBreaker('openai', 5, 30000),
-  anthropic: new CircuitBreaker('anthropic', 5, 30000)
 };
 
 // In-memory Gateway Cache (for exact prompt repetition, TTL 15 seconds)

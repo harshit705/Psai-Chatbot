@@ -108,7 +108,7 @@ router.get('/me', async (req, res) => {
     }
 
     const decoded = jwt.verify(token, JWT_SECRET);
-    const user = await User.findById(decoded.userId).select('-password');
+    const user = await User.findById(decoded.userId);
 
     if (!user) {
       return res.status(401).json({ error: 'User not found' });
@@ -280,8 +280,8 @@ router.post('/update-profile', authenticate, async (req, res) => {
     }
 
     user.name = name.trim();
-    if (avatar) {
-      user.avatar = avatar;
+    if (avatar !== undefined) {
+      user.avatar = avatar || null;
     }
 
     await user.save();

@@ -5,6 +5,7 @@ const validateModel = require('../middleware/validateModel');
 const validateMessages = require('../middleware/validateMessages');
 const aiGateway = require('../services/aiGateway');
 const rateLimiter = require('../middleware/rateLimiter');
+const Usage = require('../models/Usage');
 
 
 const router = express.Router();
@@ -160,6 +161,17 @@ router.delete('/messages/:sessionName', authenticate, async (req, res) => {
   }
 });
 
+// GET /api/chat/usage (Daily free-tier usage stats)
+router.get('/usage', authenticate, async (req, res) => {
+  try {
+    const usage = await Usage.getDailyUsage(req.user._id);
+    res.json(usage);
+  } catch (error) {
+    console.error('Get usage error:', error);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
 // POST /api/chat/generate (Secure AI generation proxy)
 router.post('/generate', authenticate, rateLimiter, validateModel, validateMessages, async (req, res) => {
   const { messages, model, temperature, maxTokens } = req.body;
@@ -210,6 +222,11 @@ router.post('/generate/stream', authenticate, rateLimiter, validateModel, valida
     userAgent: req.headers['user-agent']
   };
 
+  let clientClosed = false;
+  req.on('close', () => {
+    clientClosed = true;
+  });
+
   try {
     await aiGateway.generateResponse(
       messages,
@@ -218,22 +235,28 @@ router.post('/generate/stream', authenticate, rateLimiter, validateModel, valida
         temperature,
         maxTokens,
         onChunk: (chunk) => {
-          res.write(`data: ${JSON.stringify({ content: chunk })}\n\n`);
+          if (!clientClosed && !res.writableEnded) {
+            res.write(`data: ${JSON.stringify({ content: chunk })}\n\n`);
+          }
         }
       },
       reqInfo
     );
-    res.write('data: [DONE]\n\n');
-    res.end();
+    if (!clientClosed && !res.writableEnded) {
+      res.write('data: [DONE]\n\n');
+      res.end();
+    }
   } catch (error) {
-    const errResponse = error.normalizedError || {
-      error: {
-        code: 'INTERNAL_ERROR',
-        message: error.message || 'Streaming failed.'
-      }
-    };
-    res.write(`data: ${JSON.stringify(errResponse)}\n\n`);
-    res.end();
+    if (!clientClosed && !res.writableEnded) {
+      const errResponse = error.normalizedError || {
+        error: {
+          code: 'INTERNAL_ERROR',
+          message: error.message || 'Streaming failed.'
+        }
+      };
+      res.write(`data: ${JSON.stringify(errResponse)}\n\n`);
+      res.end();
+    }
   }
 });
 

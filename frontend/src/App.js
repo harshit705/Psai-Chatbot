@@ -14,7 +14,9 @@ import './App.css';
 import LandingPage from './components/LandingPage';
 import config from './config';
 import { authAPI, chatAPI } from './services/api';
+import { parseDocumentFile } from './utils/documentParser';
 import ProfileEdit from './components/ProfileEdit';
+import BrandLogo from './components/BrandLogo';
 
 const BOT_AVATAR = "https://api.dicebear.com/7.x/bottts/svg?seed=Ollama";
 
@@ -32,10 +34,10 @@ const FEATURE_CARDS = [
     id: 1,
     title: '💻 Code & Debug Assistant',
     subtitle: 'Full-Stack Engineering',
-    stats: '★★★★★ 4.8k uses',
+    stats: 'Clean & tested',
     description: 'Write clean functions, debug stack traces, refactor legacy code, and generate unit tests in seconds.',
     icon: FileText,
-    badge: 'Most Popular',
+    badge: 'Coding',
     badgeClass: 'badge-popular',
     iconBg: 'rgba(5, 150, 105, 0.10)',
     iconColor: '#059669',
@@ -45,10 +47,10 @@ const FEATURE_CARDS = [
     id: 2,
     title: '🏗️ Architecture & Docs',
     subtitle: 'API & System Design',
-    stats: '★★★★☆ 3.2k uses',
-    description: 'Design REST APIs, database schemas, and step-by-step technical documentation effortlessly.',
+    stats: '0-token doc parsing',
+    description: 'Design REST APIs, database schemas, or upload PDF/DOCX/CSV/Excel files for instant Q&A.',
     icon: ShieldCheck,
-    badge: 'Recommended',
+    badge: 'Docs & API',
     badgeClass: 'badge-recommended',
     iconBg: 'rgba(5, 150, 105, 0.10)',
     iconColor: '#059669',
@@ -57,11 +59,11 @@ const FEATURE_CARDS = [
   {
     id: 3,
     title: '⚡ Instant Summarizer',
-    subtitle: 'Notes & Research',
-    stats: '★★★★★ 2.9k uses',
-    description: 'Turn long articles, transcripts, or documents into crisp bullet points and actionable next steps.',
+    subtitle: 'Notes & Study',
+    stats: 'Clear takeaways',
+    description: 'Turn long articles, transcripts, or study notes into crisp bullet points and practice questions.',
     icon: BarChart3,
-    badge: 'New & Hot',
+    badge: 'Study',
     badgeClass: 'badge-new',
     iconBg: 'rgba(5, 150, 105, 0.10)',
     iconColor: '#059669',
@@ -71,10 +73,10 @@ const FEATURE_CARDS = [
     id: 4,
     title: '✍️ Writing & Ideation',
     subtitle: 'Emails & Content',
-    stats: '★★★★★ 5.1k uses',
+    stats: 'Tailored tone',
     description: 'Draft polished emails, blog posts, READMEs, and product copy tailored to your exact tone.',
     icon: Edit,
-    badge: 'Essential',
+    badge: 'Writing',
     badgeClass: 'badge-essential',
     iconBg: 'rgba(5, 150, 105, 0.10)',
     iconColor: '#059669',
@@ -118,8 +120,27 @@ function App() {
     const user = localStorage.getItem('user');
     if (token && user) {
       authAPI.getMe()
-        .then((data) => { setCurrentUser(data.user); setIsLoggedIn(true); })
-        .catch(() => { localStorage.removeItem('token'); localStorage.removeItem('user'); })
+        .then((data) => {
+          setCurrentUser(data.user);
+          localStorage.setItem('user', JSON.stringify(data.user));
+          setIsLoggedIn(true);
+          setShowLanding(false);
+        })
+        .catch((err) => {
+          if (err.response?.status === 401) {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+          } else {
+            try {
+              setCurrentUser(JSON.parse(user));
+              setIsLoggedIn(true);
+              setShowLanding(false);
+            } catch {
+              localStorage.removeItem('token');
+              localStorage.removeItem('user');
+            }
+          }
+        })
         .finally(() => setLoading(false));
     } else {
       setLoading(false);
@@ -145,8 +166,7 @@ function App() {
     return (
       <div className="loading-screen">
         <div className="loading-logo-box">
-          <Zap className="loading-zap-icon" />
-          <h1>PSAI</h1>
+          <BrandLogo size="lg" />
         </div>
         <div className="loading-spinner" />
       </div>
@@ -285,10 +305,7 @@ function AuthScreen({ authMode, setAuthMode, onLogin }) {
     <div className="auth-container">
       <div className="auth-box">
         <div className="auth-brand">
-          <div className="auth-zap-badge">
-            <Zap size={22} color="#059669" />
-          </div>
-          <h1>PSAI<span style={{ color: '#059669' }}>.</span> Workspace</h1>
+          <BrandLogo size="lg" />
         </div>
 
         {authMode === 'login' && (
@@ -366,12 +383,16 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
   const [loading, setLoading] = useState(false);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [showHeaderProfileMenu, setShowHeaderProfileMenu] = useState(false);
   const [showProfileEdit, setShowProfileEdit] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
-  const [selectedModel, setSelectedModel] = useState('gemini-3.1-flash-lite');
+  const [selectedModel, setSelectedModel] = useState('openai/gpt-4o-mini');
   const [availableModels, setAvailableModels] = useState([]);
   const [modelsLoading, setModelsLoading] = useState(true);
+  const [usageStats, setUsageStats] = useState({ used: 0, limit: 50, remaining: 50 });
+  const [aiMode, setAiMode] = useState('chat');
+  const abortControllerRef = useRef(null);
   const [showModelDropdown, setShowModelDropdown] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
@@ -443,7 +464,19 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
     loadSessions(); 
     loadMessages('default'); 
     loadAvailableModels();
+    loadUsageStats();
   }, []);
+
+  const loadUsageStats = async () => {
+    try {
+      const data = await chatAPI.getUsage();
+      if (data && typeof data.used === 'number') {
+        setUsageStats(data);
+      }
+    } catch (err) {
+      console.error('Failed to load usage stats:', err);
+    }
+  };
 
   const loadAvailableModels = async () => {
     try {
@@ -455,7 +488,7 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
       // fallback to the default enabled model or the first enabled one.
       const isSelectedModelAvailable = models.some(m => m.id === selectedModel && m.enabled);
       if (!isSelectedModelAvailable && models.length > 0) {
-        const defaultEnabled = models.find(m => m.enabled || m.id === 'gemini-3.1-flash-lite') || models[0];
+        const defaultEnabled = models.find(m => m.enabled || m.id === 'openai/gpt-4o-mini') || models[0];
         setSelectedModel(defaultEnabled.id);
       }
     } catch (err) {
@@ -551,31 +584,50 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
     }
 
     let prefix = '';
+    if (aiMode === 'coding') prefix += '[Mode: Coding Assistant — provide clean, production-ready code] ';
+    else if (aiMode === 'document') prefix += '[Mode: Document Assistant — answer strictly from attached context] ';
+    else if (aiMode === 'study') prefix += '[Mode: Study Assistant — explain clearly with examples & key takeaways] ';
+    else if (aiMode === 'writing') prefix += '[Mode: Writing Assistant — polish tone, clarity & structure] ';
+
     if (webSearchEnabled) prefix += '[🌐 Live Web Search Enabled] ';
     if (reasoningEnabled) prefix += '[🧠 Deep Reasoning Step-by-Step] ';
     if (visionEnabled) prefix += '[👁️ Vision & Multimodal OCR Active] ';
 
+    let displayMessage = text;
+    let apiUserMessage = text;
+
     if (attachedFiles.length > 0) {
       const fileNames = attachedFiles.map(f => f.name).join(', ');
-      text = `${prefix}[Attached Files: ${fileNames}]\n\n${text}`;
+      const extractedContext = attachedFiles
+        .filter(f => f.text)
+        .map(f => `--- File: ${f.name} (${f.fileType || 'FILE'}) ---\n${f.text}`)
+        .join('\n\n');
+
+      displayMessage = `${prefix}[Attached Files: ${fileNames}]\n\n${text}`;
+      apiUserMessage = extractedContext
+        ? `${prefix}${text}\n\n[Extracted Document Context (parsed locally)]:\n${extractedContext}`
+        : displayMessage;
     } else if (prefix) {
-      text = `${prefix}${text}`;
+      displayMessage = `${prefix}${text}`;
+      apiUserMessage = displayMessage;
     }
 
-    const userMessage = text;
     const timestamp = new Date().toISOString();
-    const newMessages = [...messages, { type: 'user', text: userMessage, timestamp }];
+    const newMessages = [...messages, { type: 'user', text: displayMessage, timestamp }];
     setMessages(newMessages);
     setInput('');
     setAttachedFiles([]);
     setLoading(true);
 
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     try {
-      const messagesPayload = newMessages.map(msg => ({
+      const messagesPayload = newMessages.map((msg, idx) => ({
         role: msg.type === 'bot' ? 'assistant' : 'user',
-        content: msg.text
+        content: idx === newMessages.length - 1 ? apiUserMessage : msg.text
       }));
-      const data = await chatAPI.generateResponse(messagesPayload, selectedModel);
+      const data = await chatAPI.generateResponse(messagesPayload, selectedModel, controller.signal);
 
 
       let botMessage = 'Sorry, I could not process your request. Please try again.';
@@ -588,19 +640,32 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
 
       const botTimestamp = new Date().toISOString();
       setMessages([...newMessages, { type: 'bot', text: botMessage, timestamp: botTimestamp }]);
+      loadUsageStats();
     } catch (error) {
-      console.error('Error details:', error);
-      let errMsg = error.response?.data?.error || error.message;
-      if (error.response?.status === 404) {
-        errMsg = 'AI service is temporarily unavailable. Please try again in a moment.';
-      } else if (error.response?.status === 500) {
-        errMsg = 'Server error. Please try again in a moment.';
-      } else if (error.code === 'ECONNABORTED') {
-        errMsg = 'Request timed out. Please try again.';
+      if (error.name === 'CanceledError' || error.name === 'AbortError' || error.code === 'ERR_CANCELED') {
+        setMessages([...newMessages, { type: 'bot', text: '⏹️ Generation stopped.', timestamp: new Date().toISOString() }]);
+      } else {
+        console.error('Error details:', error);
+        let errMsg = error.response?.data?.error?.message || error.response?.data?.error || error.message;
+        if (error.response?.status === 404) {
+          errMsg = 'AI service is temporarily unavailable. Please try again in a moment.';
+        } else if (error.response?.status === 500) {
+          errMsg = 'Server error. Please try again in a moment.';
+        } else if (error.code === 'ECONNABORTED') {
+          errMsg = 'Request timed out. Please try again.';
+        }
+        setMessages([...newMessages, { type: 'bot', text: `❌ ${errMsg}`, timestamp: new Date().toISOString() }]);
       }
-      setMessages([...newMessages, { type: 'bot', text: `❌ ${errMsg}`, timestamp: new Date().toISOString() }]);
     } finally {
+      abortControllerRef.current = null;
       setLoading(false);
+    }
+  };
+
+  const stopGeneration = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      triggerToast('Stopping response...');
     }
   };
 
@@ -759,12 +824,33 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
 
   const cancelRename = () => { setRenamingSession(null); setRenameInput(''); };
 
-  const handleFileUpload = (e) => {
-    const files = Array.from(e.target.files);
-    if (files.length > 0) {
-      setAttachedFiles(prev => [...prev, ...files.map(f => ({ name: f.name, size: f.size, type: f.type }))]);
-      triggerToast(`Attached ${files.length} file(s)`);
+  const handleFileUpload = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    const parsedFiles = [];
+    for (const file of files) {
+      try {
+        const parsed = await parseDocumentFile(file);
+        parsedFiles.push({
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          fileType: parsed.fileType,
+          summary: parsed.summary,
+          text: parsed.text,
+        });
+      } catch (err) {
+        triggerToast(err.message || `Could not read ${file.name}`);
+      }
     }
+
+    if (parsedFiles.length > 0) {
+      setAttachedFiles(prev => [...prev, ...parsedFiles]);
+      setAiMode('document');
+      triggerToast(`Extracted ${parsedFiles.length} file(s) locally (0 AI tokens used)`);
+    }
+    e.target.value = '';
   };
 
   const removeAttachment = (index) => {
@@ -952,7 +1038,7 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
       {/* Toast Notification */}
       {toastMessage && (
         <div className="toast-notification">
-          <Sparkles size={14} color="#F59E0B" />
+          <Sparkles size={14} color="#059669" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -965,11 +1051,8 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
       {/* ── 1. SIDEBAR (280px) ── */}
       <aside className={`chat-sidebar ${mobileSidebarOpen ? 'mobile-open' : ''}`}>
         <div className="sidebar-logo">
-          <div className="logo-icon-wrapper">
-            <Sparkles size={18} color="#F59E0B" className="logo-zap" />
-          </div>
-          <span className="sidebar-logo-text">PSAI</span>
-          <span className="sidebar-logo-badge">PRO</span>
+          <BrandLogo size="sm" />
+          <span className="sidebar-logo-badge">AI</span>
           <button className="mobile-close-sidebar-btn" onClick={() => setMobileSidebarOpen(false)}><X size={18} /></button>
         </div>
 
@@ -1041,18 +1124,18 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
 
         {/* AI Usage Widget */}
         <div style={{ padding: '0 12px', marginTop: '10px' }}>
-          <div className="sidebar-memory-box" style={{ background: 'var(--card-dark)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '12px', cursor: 'pointer' }} onClick={() => { triggerToast('AI Usage limit resets in 14 days.'); }}>
+          <div className="sidebar-memory-box" style={{ background: '#FFFFFF', border: '1px solid var(--border-subtle)', borderRadius: '10px', padding: '12px', cursor: 'pointer' }} onClick={() => { triggerToast(`${usageStats.remaining} free requests remaining today.`); }}>
             <div className="memory-box-header" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: '700', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '6px' }}>
-              <Zap size={12} color="#F59E0B" />
-              <span>AI Usage This Month</span>
+              <Zap size={12} color="#059669" />
+              <span>Daily Free Quota</span>
             </div>
-            <div style={{ fontSize: '16px', fontWeight: '800', color: '#fff', marginBottom: '6px' }}>
-              238 <span style={{ color: 'var(--muted)', fontSize: '13px', fontWeight: '400' }}>/ ∞</span>
+            <div style={{ fontSize: '16px', fontWeight: '800', color: '#111110', marginBottom: '6px' }}>
+              {usageStats.used} <span style={{ color: 'var(--muted)', fontSize: '13px', fontWeight: '500' }}>/ {usageStats.limit} today</span>
             </div>
-            <div style={{ height: '4px', background: 'rgba(255,255,255,0.06)', borderRadius: '2px', overflow: 'hidden', marginBottom: '4px' }}>
-              <div style={{ width: '60%', height: '100%', background: '#F59E0B' }} />
+            <div style={{ height: '4px', background: '#E6E4DD', borderRadius: '2px', overflow: 'hidden', marginBottom: '4px' }}>
+              <div style={{ width: `${Math.min(100, Math.round((usageStats.used / Math.max(1, usageStats.limit)) * 100))}%`, height: '100%', background: '#059669', transition: 'width 0.3s ease' }} />
             </div>
-            <div style={{ fontSize: '10px', color: 'var(--muted)' }}>Unlimited Plan</div>
+            <div style={{ fontSize: '10px', color: 'var(--muted)' }}>{usageStats.remaining} remaining · Resets daily</div>
           </div>
         </div>
 
@@ -1196,8 +1279,8 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
                 <Menu size={20} />
               </button>
               <div className="header-greeting-box">
-                <h2>{getGreeting()}</h2>
-                <p className="header-subtitle">Welcome back, {currentUser?.name?.split(' ')[0] || 'Developer'}</p>
+                <h2>{getSessionDisplayName(activeSession)}</h2>
+                <p className="header-subtitle">{aiMode.charAt(0).toUpperCase() + aiMode.slice(1)} Mode · {usageStats.remaining} requests left today</p>
               </div>
             </div>
             
@@ -1209,7 +1292,7 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
 
               {/* Multi-Model Selector Pill */}
               <div style={{ position: 'relative' }}>
-                <div className="model-selector-pill" onClick={() => setShowModelDropdown(!showModelDropdown)}>
+                <div className="model-selector-pill" onClick={() => { setShowModelDropdown(!showModelDropdown); setShowNotificationsDrawer(false); setShowHeaderProfileMenu(false); }}>
                   <Cpu size={14} className="model-icon" />
                   <span>{(availableModels.find(m => m.id === selectedModel)?.name) || selectedModel} ▼</span>
                 </div>
@@ -1217,11 +1300,11 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
                 {showModelDropdown && (
                   <div className="model-dropdown-menu" style={{ maxHeight: '400px', overflowY: 'auto' }}>
                     {modelsLoading ? (
-                      <div className="model-option-item text-center" style={{ padding: '20px 10px', color: 'rgba(255, 255, 255, 0.4)' }}>
+                      <div className="model-option-item text-center" style={{ padding: '20px 10px', color: 'var(--muted)' }}>
                         <span className="animate-spin inline-block mr-2">🔄</span> Loading models...
                       </div>
                     ) : availableModels.length === 0 ? (
-                      <div className="model-option-item text-center" style={{ padding: '20px 10px', color: 'rgba(255, 255, 255, 0.4)' }}>
+                      <div className="model-option-item text-center" style={{ padding: '20px 10px', color: 'var(--muted)' }}>
                         No models available
                       </div>
                     ) : (
@@ -1239,12 +1322,9 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
                           <div className="model-opt-header">
                             <span className="model-opt-name">{m.name}</span>
                             <span className="model-opt-badge" style={{
-                              background: m.badge === 'Free' ? 'rgba(16, 185, 129, 0.15)' :
-                                          m.badge === 'Pro' ? 'rgba(99, 102, 241, 0.15)' :
-                                          m.badge === 'Flagship' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(255, 255, 255, 0.1)',
-                              color: m.badge === 'Free' ? '#34d399' :
-                                     m.badge === 'Pro' ? '#818cf8' :
-                                     m.badge === 'Flagship' ? '#fbbf24' : '#fff'
+                              background: '#ECFDF5',
+                              color: '#065F46',
+                              border: '1px solid #A7F3D0'
                             }}>{m.badge}</span>
                           </div>
                           <div className="model-opt-provider">{m.provider} · {m.category}</div>
@@ -1261,15 +1341,28 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
                 )}
               </div>
 
-              <button className="header-icon-btn desktop-only" onClick={() => { navigator.clipboard.writeText(window.location.href); triggerToast('Workspace link copied to clipboard!'); }} title="Share Workspace">
+              <button
+                className="header-icon-btn"
+                onClick={() => {
+                  if (messages.length > 0) {
+                    const transcript = messages.map(m => `${m.type === 'user' ? 'You' : 'PSAI'}: ${m.text}`).join('\n\n');
+                    navigator.clipboard.writeText(transcript);
+                    triggerToast('Conversation copied to clipboard!');
+                  } else {
+                    navigator.clipboard.writeText(window.location.href);
+                    triggerToast('Workspace link copied to clipboard!');
+                  }
+                }}
+                title="Share Conversation"
+              >
                 <Share2 size={15} />
               </button>
 
-              <button className="header-icon-btn desktop-only" onClick={() => exportChat('txt')} title="Export Workspace">
+              <button className="header-icon-btn" onClick={() => exportChat('txt')} title="Export Chat (.txt)">
                 <Download size={15} />
               </button>
 
-              <button className="header-icon-btn notification-btn" onClick={() => setShowNotificationsDrawer(!showNotificationsDrawer)} title="Notifications">
+              <button className="header-icon-btn notification-btn" onClick={() => { setShowNotificationsDrawer(!showNotificationsDrawer); setShowModelDropdown(false); setShowHeaderProfileMenu(false); }} title="Notifications">
                 <Bell size={15} />
                 <span className="notif-badge" />
               </button>
@@ -1283,28 +1376,75 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
                   </div>
                   <div className="drawer-body">
                     <div className="notif-item">
-                      <Sparkles size={14} color="#F59E0B" />
+                      <Sparkles size={14} color="#059669" />
                       <div>
-                        <p className="notif-title">PSAI 3.5 Engine Updated</p>
-                        <p className="notif-time">2 mins ago · Reduced latency by 40%</p>
+                        <p className="notif-title">OpenRouter Base Model Active</p>
+                        <p className="notif-time">GPT-4o Mini · {usageStats.remaining}/{usageStats.limit} requests left today</p>
                       </div>
                     </div>
                     <div className="notif-item">
-                      <ShieldCheck size={14} color="#22c55e" />
+                      <ShieldCheck size={14} color="#059669" />
                       <div>
-                        <p className="notif-title">Production Server Healthy</p>
-                        <p className="notif-time">1 hour ago · Render & Atlas online</p>
+                        <p className="notif-title">Neon PostgreSQL Connected</p>
+                        <p className="notif-time">Chat history &amp; daily quota synced</p>
                       </div>
                     </div>
                   </div>
                 </div>
               )}
 
-              <div className="header-avatar-mini" onClick={() => setShowProfileMenu(!showProfileMenu)}>
-                {currentUser?.avatar ? (
-                  <img src={currentUser.avatar} alt="Avatar" />
-                ) : (
-                  <span>{currentUser?.name ? currentUser.name[0].toUpperCase() : 'U'}</span>
+              <div style={{ position: 'relative' }}>
+                <div className="header-avatar-mini" onClick={() => { setShowHeaderProfileMenu(!showHeaderProfileMenu); setShowModelDropdown(false); setShowNotificationsDrawer(false); }} title="Account & Profile">
+                  {currentUser?.avatar ? (
+                    <img src={currentUser.avatar} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }} />
+                  ) : (
+                    <span>{currentUser?.name ? currentUser.name[0].toUpperCase() : 'U'}</span>
+                  )}
+                </div>
+
+                {showHeaderProfileMenu && (
+                  <div className="notifications-drawer" style={{ width: '250px', right: 0 }}>
+                    <div className="drawer-header" style={{ paddingBottom: '12px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+                        <div className="header-avatar-mini" style={{ width: '34px', height: '34px', flexShrink: 0 }}>
+                          {currentUser?.avatar ? (
+                            <img src={currentUser.avatar} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }} />
+                          ) : (
+                            <span>{currentUser?.name ? currentUser.name[0].toUpperCase() : 'U'}</span>
+                          )}
+                        </div>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: '13px', fontWeight: 700, color: '#111110', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {currentUser?.name || 'User'}
+                          </div>
+                          <div style={{ fontSize: '11px', color: '#78716C', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {currentUser?.email || ''}
+                          </div>
+                        </div>
+                      </div>
+                      <button className="drawer-close" onClick={() => setShowHeaderProfileMenu(false)}><X size={14} /></button>
+                    </div>
+                    <div className="drawer-body" style={{ display: 'flex', flexDirection: 'column', gap: '4px', padding: '8px' }}>
+                      <button
+                        className="profile-menu-item"
+                        onClick={() => { setShowProfileEdit(true); setShowHeaderProfileMenu(false); }}
+                      >
+                        <Edit size={14} /> Edit Profile
+                      </button>
+                      <button
+                        className="profile-menu-item"
+                        onClick={() => { setShowSettingsModal(true); setShowHeaderProfileMenu(false); }}
+                      >
+                        <Settings size={14} /> Settings
+                      </button>
+                      <button
+                        className="profile-menu-item danger"
+                        onClick={() => { setShowHeaderProfileMenu(false); onLogout(); }}
+                      >
+                        <LogOut size={14} /> Sign Out
+                      </button>
+                    </div>
+                  </div>
                 )}
               </div>
             </div>
@@ -1466,7 +1606,13 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
                 <div className="message-content">
                   <div className="message-text bot-thinking">
                     <span className="thinking-dot" /><span className="thinking-dot" /><span className="thinking-dot" />
-                    <span className="thinking-label">PSAI is synthesizing code...</span>
+                    <span className="thinking-label">
+                      {aiMode === 'coding' ? 'PSAI is writing code...' :
+                       aiMode === 'document' ? 'PSAI is analyzing your document...' :
+                       aiMode === 'study' ? 'PSAI is preparing your explanation...' :
+                       aiMode === 'writing' ? 'PSAI is drafting...' :
+                       'PSAI is thinking...'}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -1476,14 +1622,16 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
           {/* ── 3. UPGRADED GLOWING COMPOSER ── */}
           <div className="floating-composer-wrapper">
             
-            {/* Conversation Suggestions Chips */}
-            <div className="suggestions-chips-row">
-              {CONVERSATION_SUGGESTIONS.map((sug, idx) => (
-                <button key={idx} className="suggestion-chip" onClick={() => sendMessage(sug.prompt)}>
-                  <span>✨ {sug.label}</span>
-                </button>
-              ))}
-            </div>
+            {/* Conversation Suggestions Chips (shown during active chat) */}
+            {messages.length > 0 && (
+              <div className="suggestions-chips-row">
+                {CONVERSATION_SUGGESTIONS.map((sug, idx) => (
+                  <button key={idx} className="suggestion-chip" onClick={() => sendMessage(sug.prompt)}>
+                    <span>✨ {sug.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div className="floating-composer-glass glowing-border">
               
@@ -1525,18 +1673,27 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
 
                   <div className="composer-vdivider" />
 
-                  {/* Mode Toggles */}
-                  <button className={`composer-toggle-chip ${webSearchEnabled ? 'active' : ''}`} onClick={() => { setWebSearchEnabled(!webSearchEnabled); triggerToast(webSearchEnabled ? 'Web search disabled' : 'Live Web Search enabled'); }}>
-                    <Globe size={13} /> <span>Web Search</span>
-                  </button>
+                  {/* Mode Selector & Toggles */}
+                  {[
+                    { id: 'chat', label: 'Chat' },
+                    { id: 'coding', label: 'Coding' },
+                    { id: 'document', label: 'Docs' },
+                    { id: 'study', label: 'Study' },
+                    { id: 'writing', label: 'Writing' },
+                  ].map((m) => (
+                    <button
+                      key={m.id}
+                      className={`composer-toggle-chip ${aiMode === m.id ? 'active' : ''}`}
+                      onClick={() => { setAiMode(m.id); triggerToast(`${m.label} mode active`); }}
+                    >
+                      <span>{m.label}</span>
+                    </button>
+                  ))}
                   <button className={`composer-toggle-chip ${reasoningEnabled ? 'active' : ''}`} onClick={() => { setReasoningEnabled(!reasoningEnabled); triggerToast(reasoningEnabled ? 'Deep reasoning disabled' : 'Deep Reasoning enabled'); }}>
                     <Brain size={13} /> <span>Reasoning</span>
                   </button>
                   <button className={`composer-toggle-chip ${artifactsEnabled ? 'active' : ''}`} onClick={() => { setArtifactsEnabled(!artifactsEnabled); triggerToast(artifactsEnabled ? 'Artifacts auto-open disabled' : 'Artifacts Workspace enabled'); }}>
                     <Layers size={13} /> <span>Artifacts</span>
-                  </button>
-                  <button className={`composer-toggle-chip ${visionEnabled ? 'active' : ''}`} onClick={() => { setVisionEnabled(!visionEnabled); triggerToast(visionEnabled ? 'Vision OCR disabled' : 'Vision OCR enabled'); }}>
-                    <Eye size={13} /> <span>Vision</span>
                   </button>
                 </div>
 
@@ -1546,14 +1703,24 @@ function ChatApp({ currentUser, onLogout, onUpdateUser, botAvatar }) {
                     <span>Magic</span>
                   </button>
 
-                  <button 
-                    className="composer-send-btn"
-                    onClick={() => sendMessage()}
-                    disabled={loading || (!input.trim() && attachedFiles.length === 0)}
-                    title="Send Prompt"
-                  >
-                    {loading ? <div className="send-spinner" /> : <Send size={15} />}
-                  </button>
+                  {loading ? (
+                    <button
+                      className="composer-send-btn"
+                      onClick={stopGeneration}
+                      title="Stop Generation"
+                    >
+                      <StopCircle size={16} />
+                    </button>
+                  ) : (
+                    <button 
+                      className="composer-send-btn"
+                      onClick={() => sendMessage()}
+                      disabled={!input.trim() && attachedFiles.length === 0}
+                      title="Send Prompt"
+                    >
+                      <Send size={15} />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

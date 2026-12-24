@@ -5,6 +5,7 @@ import {
   ChevronRight, Play, ArrowUpRight, Cpu, Layers, ChevronDown
 } from 'lucide-react';
 import './LandingPage.css';
+import BrandLogo from './BrandLogo';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 28 },
@@ -109,9 +110,7 @@ const LandingPage = ({ onLoginClick, onSignupClick }) => {
       {/* ── FLOATING PILL NAVBAR ── */}
       <header className="landing-nav">
         <div className="logo-container" onClick={() => scrollToSection('home')} style={{ cursor: 'pointer' }}>
-          <div className="logo-title">
-            PSAI<span className="logo-dot">.</span>
-          </div>
+          <BrandLogo size="md" />
           <span className="nav-live-pill">
             <span className="ticker-pulse" />
             <span>LIVE</span>
@@ -501,8 +500,10 @@ const LandingPage = ({ onLoginClick, onSignupClick }) => {
       <footer className="landing-footer">
         <div className="footer-inner">
           <div className="footer-brand">
-            <div className="footer-logo">PSAI<span className="logo-dot">.</span></div>
-            <p>© {new Date().getFullYear()} PSAI Chatbot. All rights reserved.</p>
+            <div style={{ marginBottom: '6px' }}>
+              <BrandLogo size="sm" />
+            </div>
+            <p>© {new Date().getFullYear()} PSAI. All rights reserved.</p>
           </div>
           <div className="footer-links">
             <a className="footer-link" href="#home">Home</a>

@@ -59,6 +59,15 @@ async function connectDB() {
     CREATE INDEX IF NOT EXISTS idx_chats_user_session ON chats (user_id, session_name)
   `);
 
+  await query(`
+    CREATE TABLE IF NOT EXISTS daily_usage (
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      usage_date DATE NOT NULL DEFAULT CURRENT_DATE,
+      request_count INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (user_id, usage_date)
+    )
+  `);
+
   console.log('✅ Neon PostgreSQL connected successfully (HTTPS/443)');
 }
 
