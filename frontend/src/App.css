@@ -2054,3 +2054,62 @@ body {
   background: #F4F3EF !important;
   color: #111110 !important;
 }
+
+.composer-footer-text {
+  color: #78716C !important;
+}
+
+/* ==================== MOBILE COMPOSER & HEADER FIXES ==================== */
+@media (max-width: 768px) {
+  .header-greeting-box {
+    min-width: 0;
+  }
+  .header-greeting-box h2 {
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .header-icon-btn {
+    width: 30px !important;
+    height: 30px !important;
+    padding: 0 !important;
+  }
+  .composer-bottom-bar {
+    gap: 8px;
+  }
+  .composer-left-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    min-width: 0;
+    flex: 1;
+  }
+  .composer-left-tools::-webkit-scrollbar {
+    display: none;
+  }
+  .composer-left-tools span {
+    display: inline !important;
+  }
+  .composer-tool-btn,
+  .composer-toggle-chip {
+    flex-shrink: 0;
+  }
+  .composer-right-tools {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-greeting-box h2 {
+    max-width: 96px;
+  }
+  .header-icon-btn[title="Share Conversation"],
+  .header-icon-btn[title="Export Chat (.txt)"] {
+    display: none !important;
+  }
+}
